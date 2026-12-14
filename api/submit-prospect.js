@@ -1,7 +1,7 @@
 const crypto=require("node:crypto");
 const {put}=require("@vercel/blob");
 const {reply,ORIGIN}=require("../lib/shared");
-const {unpack,height,weight,safeHighlight,fortyTime,fortyTiming}=require("../lib/media");
+const {unpack,height,weight,safeHighlight,fortyTime,fortyTiming,playerXAccount}=require("../lib/media");
 const clean=(v,max)=>typeof v==="string"?v.trim().slice(0,max):"";
 function urlCheck(v){try{const u=new URL(v);return u.protocol==="https:"&&u.hostname.length>3&&!u.username&&!u.password&&v.length<=600}catch{return false}}
 function verifyChallenge(text,req){
@@ -31,14 +31,14 @@ module.exports=async(req,res)=>{
  if(!verifyChallenge(b.challenge,req))return reply(res,422,{error:"Submission expired or submitted too quickly. Refresh the form and try again."});
  const name=clean(b.name,100),school=clean(b.school,120),year=Number(b.year),position=clean(b.position,10).toUpperCase();
  const offers=clean(b.offers,1000).split(/[,\n]/).map(x=>x.trim().slice(0,120)).filter(Boolean).slice(0,40);
- const commitment=clean(b.commitment,120),source=clean(b.source,600),notes=clean(b.notes,900);
+ const commitment=clean(b.commitment,120),source=playerXAccount(b.source),notes=clean(b.notes,900);
  const h=height(b.height),w=weight(b.weight),highlights=safeHighlight(b.highlights);
  const dash=fortyTime(b.fortyTime),timing=fortyTiming(b.fortyTiming);
  if(Boolean(b.fortyTime)!==Boolean(b.fortyTiming)||b.fortyTime&&!dash||b.fortyTiming&&!timing)return reply(res,422,{error:"Enter both a valid 40-yard dash time (e.g. 4.52) and laser/hand timing method, or leave both blank."});
  if(b.height&&!h||b.weight&&!w||b.highlights&&!highlights)return reply(res,422,{error:"Check height (example: 6\'2\"), weight (pounds), or highlight URL."});
  if(b.photo&&!b.photoRights)return reply(res,422,{error:"Confirm you own the photo or have permission to authorize its publication."});
  let photo=null;try{if(b.photo)photo=unpack(b.photo)}catch(e){return reply(res,422,{error:e.message})}
- if(!name||!school||!Number.isInteger(year)||year<2026||year>2045||!["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"].includes(position)||!urlCheck(source))return reply(res,422,{error:"Complete the required fields and provide a public HTTPS source URL."});
+ if(!name||!school||!Number.isInteger(year)||year<2026||year>2045||!["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"].includes(position)||!source)return reply(res,422,{error:"Complete required fields and enter the player’s X profile link, such as https://x.com/username (not an individual post)."});
  if(!b.confirmPublic)return reply(res,422,{error:"Please confirm that the information is public and appropriate to share."});
  if((process.env.TURNSTILE_SECRET_KEY&&!process.env.TURNSTILE_SITE_KEY)||(process.env.TURNSTILE_SITE_KEY&&!process.env.TURNSTILE_SECRET_KEY))return reply(res,503,{error:"Anti-spam verification is not configured correctly."});
  try{
