@@ -1,6 +1,6 @@
 const {list,get,del,put}=require("@vercel/blob");
 const {authorized,reply,sameOrigin}=require("../lib/shared");
-const {safeHighlight,height,weight,fortyTime,fortyTiming,publishPhoto}=require("../lib/media");
+const {safeHighlight,height,weight,fortyTime,fortyTiming,playerXAccount,publishPhoto}=require("../lib/media");
 function safe(s,max){return typeof s==="string"?s.trim().slice(0,max):""}
 function validUrl(s){try{const u=new URL(s);return u.protocol==="https:"&&!!u.hostname}catch{return false}}
 module.exports=async(req,res)=>{
@@ -29,13 +29,13 @@ module.exports=async(req,res)=>{
   if(b.version!==String(item.editedAt||item.submittedAt||""))return reply(res,409,{error:"This submission has changed. Refresh the queue before editing again."});
   const name=safe(fields.name,100),school=safe(fields.school,120),year=Number(fields.year),position=safe(fields.position,10).toUpperCase();
   const offers=typeof fields.offers==="string"?fields.offers.split(/[\n,]/).map(x=>safe(x,120)).filter(Boolean):null;
-  const commitment=safe(fields.commitment,120),source=safe(fields.source,600),notes=safe(fields.notes,900);
+  const commitment=safe(fields.commitment,120),source=playerXAccount(fields.source),notes=safe(fields.notes,900);
   const h=height(fields.height),w=weight(fields.weight),highlights=safeHighlight(fields.highlights);
   const dash=fortyTime(fields.fortyTime),timing=fortyTiming(fields.fortyTiming);
   if(Boolean(fields.fortyTime)!==Boolean(fields.fortyTiming)||fields.fortyTime&&!dash||fields.fortyTiming&&!timing)return reply(res,422,{error:"Enter both a valid 40-yard dash time and laser/hand timing method, or leave both blank."});
   if(!name||!school||!Number.isInteger(year)||year<2026||year>2045||!["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"].includes(position))return reply(res,422,{error:"Player name, school, graduation year or position is invalid."});
   if(!offers||offers.length>60||fields.offers.length>4000)return reply(res,422,{error:"Enter no more than 60 college offers."});
-  if(!validUrl(source)||source.length>600||!safeHighlight(source))return reply(res,422,{error:"Enter a valid HTTPS public recruiting source link."});
+  if(!source)return reply(res,422,{error:"Enter the player’s X account URL (example: https://x.com/username), not a link to an individual post."});
   if(fields.height&&!h||fields.weight&&!w||fields.highlights&&!highlights)return reply(res,422,{error:"Check height (e.g. 6'2\"), weight (70–450 lbs) or the HTTPS highlights URL."});
   if(fields.name?.length>100||fields.school?.length>120||String(fields.commitment||"").length>120||String(fields.notes||"").length>900)return reply(res,422,{error:"One of the fields is too long."});
   // Preserve the existing submission's ID, original submission timestamp, photo, and copyright attestation.
@@ -45,8 +45,8 @@ module.exports=async(req,res)=>{
  }
  if(action==="reject"){if(item.photoExt&&["jpg","png","webp"].includes(item.photoExt))await del("submissions/photos/"+id+"."+item.photoExt).catch(()=>{});await del(pathname);return reply(res,200,{ok:true,action:"rejected"})}
  // Approval must only publish validated public fields; never publish submission notes.
- const name=safe(item.name,100),school=safe(item.school,120),position=safe(item.position,10).toUpperCase(),year=Number(item.year),source=safe(item.source,600);
- if(!name||!school||!Number.isInteger(year)||!validUrl(source)||!["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"].includes(position))return reply(res,422,{error:"This submission needs correction before it can be approved"});
+ const name=safe(item.name,100),school=safe(item.school,120),position=safe(item.position,10).toUpperCase(),year=Number(item.year),source=playerXAccount(item.source);
+ if(!name||!school||!Number.isInteger(year)||!playerXAccount(source)||!["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"].includes(position))return reply(res,422,{error:"This submission needs correction before it can be approved"});
  // Only approve when matched against a fresh version of the GitHub data to prevent overwriting editors.
  const path="data/prospects.json",headers={Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",Authorization:"Bearer "+auth.token,"User-Agent":"ALRecruitingAdmin"};
  const fetchResult=await fetch("https://api.github.com/repos/dgreen49/alrecruiting-website/contents/"+path,{headers,signal:AbortSignal.timeout(9000)});
