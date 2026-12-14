@@ -31,6 +31,13 @@
 <label class="full">College offers (one college per line)<textarea class="field" id="offers" maxlength="4000" placeholder="Alabama&#10;Auburn"></textarea></label>
 <label>College commitment<input class="field" id="commitment" maxlength="120" placeholder="Leave blank if uncommitted"></label>
 <label>Public verification source URL *<input class="field" id="source" type="url" placeholder="https://" required></label>
+<label>Height (e.g. 6'2")<input class="field" id="height" maxlength="12" placeholder="6'2&#34;"></label>
+<label>Weight (lbs)<input class="field" id="weight" type="number" min="70" max="450" placeholder="185"></label>
+<label class="full">Highlight video URL<input class="field" id="highlights" type="url" maxlength="600" placeholder="https://www.hudl.com/..."></label>
+<label class="full">Player photo (optional)<input class="field" id="adminPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"><span class="tip">Maximum 1.2 MB after automatic resizing. Only upload a photo that you own or have permission to publish.</span></label>
+<label class="full"><input type="checkbox" id="adminPhotoRights"> I own this photo or have copyright owner's permission to publish it on AL Recruiting. Required for new photo uploads.</label>
+<div class="full" id="currentPhoto"></div>
+
 </div>
 <div id="newsFields" class="grid hidden">
 <label class="full">Headline *<input class="field" id="headline" maxlength="180"></label>
@@ -68,10 +75,10 @@ function openForm(index){if(kind==="review")return;
  editing=index;show("formPanel",true);show("listPanel",false);
  show("prospectFields",kind==="prospects");show("newsFields",kind==="news");
  $("formTitle").textContent=(index<0?"Add ":"Edit ")+(kind==="prospects"?"prospect":"news article");
- $("recordForm").reset();
+ $("recordForm").reset();$("currentPhoto").replaceChildren();
  for(const id of ["playerName","school","gradYear","source","headline","pubDate","articleUrl","summary"]){$(id).required=false}
  const needed=kind==="prospects"?["playerName","school","gradYear","source"]:["headline","pubDate","articleUrl","summary"];needed.forEach(id=>$(id).required=true);
- if(index<0){if(kind==="news")$("pubDate").value=new Date().toISOString().slice(0,10)}else{const r=records[index];if(kind==="prospects"){$("playerName").value=r.name||"";$("school").value=r.school||"";$("gradYear").value=r.year||"";$("position").value=r.position||"QB";$("offers").value=(r.offers||[]).join("\n");$("commitment").value=r.commitment||"";$("source").value=r.source||""}else{$("headline").value=r.title||"";$("pubDate").value=r.date||"";$("articleUrl").value=r.url||"";$("summary").value=r.summary||""}}
+ if(index<0){if(kind==="news")$("pubDate").value=new Date().toISOString().slice(0,10)}else{const r=records[index];if(kind==="prospects"){$("playerName").value=r.name||"";$("school").value=r.school||"";$("gradYear").value=r.year||"";$("position").value=r.position||"QB";$("offers").value=(r.offers||[]).join("\n");$("commitment").value=r.commitment||"";$("source").value=r.source||"";$("height").value=r.height||"";$("weight").value=r.weight||"";$("highlights").value=r.highlights||"";if(r.photo){const img=document.createElement("img");img.src=r.photo;img.alt="Current player photo";img.style.cssText="max-width:180px;max-height:150px;object-fit:cover;border-radius:8px";$("currentPhoto").append(img)}}else{$("headline").value=r.title||"";$("pubDate").value=r.date||"";$("articleUrl").value=r.url||"";$("summary").value=r.summary||""}}
  $("formPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function closeForm(){show("formPanel",false);show("listPanel",true)}
@@ -80,10 +87,20 @@ async function publish(next){
  try{const saved=await req("/api/manage?kind="+kind,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:next,sha})});sha=saved.sha;records=next;render();closeForm();message("Published to GitHub successfully. Public updates may take a few minutes to appear.","good")}
  catch(e){message(e.message,"error")}finally{busy=false;$("saveButton").disabled=false}
 }
-$("recordForm").addEventListener("submit",event=>{event.preventDefault();let item;
- if(kind==="prospects"){item={name:$("playerName").value.trim(),school:$("school").value.trim(),year:Number($("gradYear").value),position:$("position").value,offers:[...new Set($("offers").value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean))],commitment:$("commitment").value.trim(),source:$("source").value.trim()}}
+$("recordForm").addEventListener("submit",async event=>{event.preventDefault();let item;
+ if(kind==="prospects"){item={name:$("playerName").value.trim(),school:$("school").value.trim(),year:Number($("gradYear").value),position:$("position").value,offers:[...new Set($("offers").value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean))],commitment:$("commitment").value.trim(),source:$("source").value.trim(),height:$("height").value.trim(),weight:$("weight").value?Number($("weight").value):"",highlights:$("highlights").value.trim(),photo:editing>=0?(records[editing].photo||""):""}}
  else{item={title:$("headline").value.trim(),date:$("pubDate").value,summary:$("summary").value.trim(),url:$("articleUrl").value.trim()}}
- const next=records.slice();if(editing<0)next.push(item);else next[editing]=item;publish(next);
+ try{
+ if(kind==="prospects"&&$("adminPhotoFile").files?.length){
+  if(!$("adminPhotoRights").checked)throw Error("Confirm you own the photo or have permission to publish it.");
+  const photo=await encodeAdminPhoto($("adminPhotoFile").files[0]);
+  message("Uploading licensed photo…");
+  const data=await req("/api/admin-photo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({photo,photoRights:true})});
+  item.photo=data.photo;
+ }
+ const next=records.slice();if(editing<0)next.push(item);else next[editing]=item;await publish(next);
+ }catch(e){message(e.message,"error")}
+
 });
 async function remove(index){if(!confirm("Permanently delete this published record?"))return;const next=records.filter((_,i)=>i!==index);await publish(next)}
 async function switchKind(next){if(busy)return;kind=next;closeForm();$("filter").value="";$("prospectsTab").className="btn "+(kind==="prospects"?"active":"outline");$("newsTab").className="btn "+(kind==="news"?"active":"outline");$("reviewTab").className="btn "+(kind==="review"?"active":"outline");show("listPanel",kind!=="review");show("reviewPanel",kind==="review");if(kind==="review"){await loadQueue()}else{await load()}}
@@ -94,6 +111,16 @@ $("newButton").addEventListener("click",()=>openForm(-1));
 $("cancelButton").addEventListener("click",closeForm);
 $("signout").addEventListener("click",async()=>{try{await req("/api/logout",{method:"POST"});location.href="/admin.html"}catch(e){message(e.message,"error")}});
 
+
+async function encodeAdminPhoto(file){
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Choose a JPEG, PNG or WebP file.");
+ if(file.size>8*1024*1024)throw Error("Choose a photo smaller than 8 MB.");
+ const img=await createImageBitmap(file),factor=Math.min(1,1400/Math.max(img.width,img.height));
+ const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*factor));c.height=Math.max(1,Math.round(img.height*factor));
+ const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);if(img.close)img.close();
+ let data=c.toDataURL("image/jpeg",.81);if(data.length>1600000)data=c.toDataURL("image/jpeg",.58);if(data.length>1600000)throw Error("Resized photo is too large.");
+ return data;
+}
 let pendingQueue=[],queueBusy=false;
 async function loadQueueCount(){
  try{const d=await req("/api/review-submissions");const count=d.items.length;$("pendingCount").textContent=count?"("+count+(d.hasMore?"+":"")+")":"";}
@@ -120,11 +147,11 @@ function renderQueue(){
  const meta=node("p","Submitted "+(s.submittedAt?new Date(s.submittedAt).toLocaleString():"recently"));meta.className="tip";card.append(meta);
  const grid=document.createElement("div");grid.className="queue-detail";
  detail("School",s.school,grid);detail("Graduation",s.year,grid);detail("Position",s.position,grid);
- detail("Offers",Array.isArray(s.offers)?s.offers.join(", "):"",grid);detail("Commitment",s.commitment,grid);
+ detail("Offers",Array.isArray(s.offers)?s.offers.join(", "):"",grid);detail("Commitment",s.commitment,grid);detail("Height",s.height,grid);detail("Weight (lbs)",s.weight,grid);
  const linkBox=document.createElement("div");linkBox.append(node("strong","Public evidence"));
  try{const u=new URL(s.source);if(u.protocol==="https:"){const a=node("a","Open submitted source ↗");a.href=u.toString();a.target="_blank";a.rel="noopener noreferrer";linkBox.append(a)}else linkBox.append(node("span","Invalid URL"))}
  catch{linkBox.append(node("span","Invalid URL"))}
- grid.append(linkBox);card.append(grid);
+ grid.append(linkBox);if(s.highlights){const h=document.createElement("div");h.append(node("strong","Highlights"));try{const u=new URL(s.highlights);if(u.protocol==="https:"){const a=node("a","Open highlight video ↗");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";h.append(a)}}catch{}grid.append(h)}card.append(grid);if(s.photoExt&&["jpg","png","webp"].includes(s.photoExt)){const img=document.createElement("img");img.src="/api/pending-photo?id="+encodeURIComponent(s.id)+"&ext="+encodeURIComponent(s.photoExt);img.alt="Submitted player photo, pending review";img.style.cssText="display:block;max-width:260px;max-height:280px;object-fit:cover;border-radius:10px;margin:12px 0";card.append(img);const license=node("p",s.photoRights?"Submitter confirmed ownership or permission to publish this photo. Verify independently where possible.":"Photo rights not confirmed — do not approve.");license.className="review-hint";card.append(license)}
  if(s.notes){const notes=node("p",s.notes);notes.className="queue-notes";card.append(notes)}
  const hint=node("p","Verify the source yourself before approval. Approval publishes the player's name, school, class, position, offers, commitment and source link, but not the private review notes.");hint.className="review-hint";card.append(hint);
  const actions=document.createElement("div");actions.className="actions";
