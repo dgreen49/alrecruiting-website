@@ -1,7 +1,7 @@
 const crypto=require("node:crypto");
 const {put}=require("@vercel/blob");
 const {reply,ORIGIN}=require("../lib/shared");
-const {unpack,height,weight,safeHighlight}=require("../lib/media");
+const {unpack,height,weight,safeHighlight,fortyTime,fortyTiming}=require("../lib/media");
 const clean=(v,max)=>typeof v==="string"?v.trim().slice(0,max):"";
 function urlCheck(v){try{const u=new URL(v);return u.protocol==="https:"&&u.hostname.length>3&&!u.username&&!u.password&&v.length<=600}catch{return false}}
 function verifyChallenge(text,req){
@@ -33,6 +33,8 @@ module.exports=async(req,res)=>{
  const offers=clean(b.offers,1000).split(/[,\n]/).map(x=>x.trim().slice(0,120)).filter(Boolean).slice(0,40);
  const commitment=clean(b.commitment,120),source=clean(b.source,600),notes=clean(b.notes,900);
  const h=height(b.height),w=weight(b.weight),highlights=safeHighlight(b.highlights);
+ const dash=fortyTime(b.fortyTime),timing=fortyTiming(b.fortyTiming);
+ if(Boolean(b.fortyTime)!==Boolean(b.fortyTiming)||b.fortyTime&&!dash||b.fortyTiming&&!timing)return reply(res,422,{error:"Enter both a valid 40-yard dash time (e.g. 4.52) and laser/hand timing method, or leave both blank."});
  if(b.height&&!h||b.weight&&!w||b.highlights&&!highlights)return reply(res,422,{error:"Check height (example: 6\'2\"), weight (pounds), or highlight URL."});
  if(b.photo&&!b.photoRights)return reply(res,422,{error:"Confirm you own the photo or have permission to authorize its publication."});
  let photo=null;try{if(b.photo)photo=unpack(b.photo)}catch(e){return reply(res,422,{error:e.message})}
@@ -48,7 +50,7 @@ module.exports=async(req,res)=>{
  const marker="submissions/limits/"+windowId+"/"+hash+".txt";
  try{await put(marker,"1",{access:"private",contentType:"text/plain",addRandomSuffix:false,allowOverwrite:false})}
  catch(e){if(/already|exists|conflict|409/i.test(String(e.message||"")))return reply(res,429,{error:"Please wait a few minutes before submitting another prospect."});throw e}
- const id=crypto.randomUUID(),record={id,name,school,year,position,offers:[...new Set(offers)],commitment,source,notes,height:h,weight:w,highlights,photoRights:!!photo&&b.photoRights===true,photoExt:photo?.ext||"",submittedAt:new Date().toISOString()};
+ const id=crypto.randomUUID(),record={id,name,school,year,position,offers:[...new Set(offers)],commitment,source,notes,height:h,weight:w,fortyTime:dash,fortyTiming:timing,highlights,photoRights:!!photo&&b.photoRights===true,photoExt:photo?.ext||"",submittedAt:new Date().toISOString()};
  if(photo)await put("submissions/photos/"+id+"."+photo.ext,photo.bytes,{access:"private",contentType:photo.mime,addRandomSuffix:false,allowOverwrite:false});
  await put("submissions/pending/"+id+".json",JSON.stringify(record),{access:"private",contentType:"application/json",addRandomSuffix:false,allowOverwrite:false});
  return reply(res,201,{ok:true,message:"Thanks! Your prospect information has been submitted for review. It will not appear publicly unless approved."});
