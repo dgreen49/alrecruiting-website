@@ -1,6 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>AL Recruiting | Admin</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#161820;background:#f5f6f9}*{box-sizing:border-box}body{margin:0;line-height:1.5}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:#b9182d}.top{background:#15151d;color:white;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.top strong{font-size:22px;font-weight:900;font-style:italic}.top strong span{color:#ff4056}.top a{color:white;text-decoration:none}.wrap{max-width:1100px;margin:auto;padding:28px 20px 60px}.panel{border:1px solid #e2e5eb;background:white;border-radius:12px;padding:25px;margin-bottom:18px;box-shadow:0 1px 7px #2020300a}h1{font-size:30px;margin:0 0 6px}h2{margin:0 0 16px;font-size:22px}.muted{color:#676b78}.hidden{display:none!important}.btn{border:0;background:#b91c32;color:white;border-radius:7px;padding:10px 16px;font-weight:800;display:inline-block;text-decoration:none}.btn:disabled{opacity:.6;cursor:wait}.outline{background:white;color:#181923;border:1px solid #b9c0cb}.danger{background:#99212c}.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:15px 0}.tabs{display:flex;gap:9px;flex-wrap:wrap}.tabs button.active{background:#181923;color:white}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.grid label{font-weight:750;font-size:13px}.field{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #bec4ce;border-radius:7px;background:white}.full{grid-column:1/-1}textarea.field{min-height:110px;resize:vertical}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}td,th{text-align:left;padding:12px;border-bottom:1px solid #e4e6ec}th{color:#727785;text-transform:uppercase;letter-spacing:1px;font-size:11px}td button{margin-right:8px}.status{padding:12px 15px;border-radius:8px;background:#eef5ff;color:#213c62;margin:12px 0}.status.error{background:#fff0f1;color:#a21323}.status.good{background:#eaf8ed;color:#18582b}.instructions li{margin:9px 0}.instructions code{background:#eeeef2;padding:3px 5px;border-radius:4px;word-break:break-all}.foot{color:#626877;font-size:13px;margin-top:18px}.tip{font-size:13px;color:#656d78}@media(max-width:640px){.grid{grid-template-columns:1fr}.wrap{padding:20px 12px}.panel{padding:16px}.top{padding:16px}.bar{align-items:stretch}}
+
+.queue-card{border:1px solid #d9dee7;border-radius:10px;padding:19px;margin:14px 0;background:#fcfcfd}.queue-card h3{margin:0 0 5px;font-size:21px}.queue-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.queue-detail div{min-width:0;overflow-wrap:anywhere}.queue-detail strong{display:block;font-size:12px;color:#727784;text-transform:uppercase;letter-spacing:.6px}.queue-card .actions{margin-top:13px}.queue-notes{background:#f3f5f9;padding:10px;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere}.review-hint{color:#755300;background:#fff7dc;padding:10px;border-radius:7px;font-size:13px}@media(max-width:600px){.queue-detail{grid-template-columns:1fr}}
 </style></head><body>
 <header class="top"><strong><span>AL</span> RECRUITING / ADMIN</strong><a href="/">← Back to website</a></header>
 <main class="wrap">
@@ -12,7 +14,13 @@
 <li>Register the app. Copy its <b>Client ID</b> and generate a <b>Client Secret</b>.</li>
 <li>In your <a href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer">Vercel dashboard</a>, open team <b>AL Recruiting</b> → project <b>alrecruiting-website</b> → <b>Settings → Environment Variables</b>. Add <code>GITHUB_OAUTH_CLIENT_ID</code> and <code>GITHUB_OAUTH_CLIENT_SECRET</code> for <b>Production</b>.</li><li>Redeploy the latest production deployment from the Vercel dashboard, then revisit this page.</li></ol><p class="tip">The session encryption key and authorized GitHub user ID are already configured. Do not paste secrets into chat or commit them to source code.</p></section>
 <div id="editor" class="hidden">
-<div class="panel"><div class="bar"><div><strong id="signedIn"></strong><p class="tip">Authorized GitHub editor · Public changes are versioned.</p></div><button class="btn outline" id="signout">Sign out</button></div><div class="tabs"><button type="button" class="btn active" id="prospectsTab">Prospects & offers</button><button type="button" class="btn outline" id="newsTab">Recruiting news</button></div></div>
+<div class="panel"><div class="bar"><div><strong id="signedIn"></strong><p class="tip">Authorized GitHub editor · Public changes are versioned.</p></div><button class="btn outline" id="signout">Sign out</button></div><div class="tabs"><button type="button" class="btn active" id="prospectsTab">Prospects & offers</button><button type="button" class="btn outline" id="newsTab">Recruiting news</button><button type="button" class="btn outline" id="reviewTab">Pending submissions <span id="pendingCount"></span></button></div></div>
+
+<section id="reviewPanel" class="panel hidden">
+<div class="bar"><div><h2>Pending prospect submissions</h2><p class="muted">Submissions remain private until you explicitly approve them.</p></div><button type="button" class="btn outline" id="refreshQueue">Refresh queue</button></div>
+<p id="queueStatus" class="tip">Loading review queue…</p>
+<div id="reviewCards"></div>
+</section>
 <section id="listPanel" class="panel"><div class="bar"><h2 id="listingTitle">Prospects</h2><button class="btn" id="newButton">+ Add prospect</button></div><input class="field" id="filter" type="search" placeholder="Filter records..." aria-label="Filter saved records"><div class="tablewrap"><table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div><p class="tip" id="count"></p></section>
 <section id="formPanel" class="panel hidden"><h2 id="formTitle">Add record</h2><p class="tip">Only enter information with a credible, publicly accessible verification link. Saving immediately publishes it.</p><form id="recordForm">
 <div id="prospectFields" class="grid">
@@ -42,8 +50,8 @@ const show=(id,on)=>$(id).classList.toggle("hidden",!on);
 const message=(text,type)=>{$("message").textContent=text;$("message").className="status"+(type?" "+type:"")};
 const req=async(url,options)=>{const r=await fetch(url,{credentials:"same-origin",cache:"no-store",...options});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Request failed ("+r.status+")");return d};
 const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=String(text??"");return n};
-async function init(){const err=new URLSearchParams(location.search).get("error");try{const session=await req("/api/session");if(!session.configured){show("setup",true);message("Sign-in configuration is still needed.");return}if(!session.authenticated){show("login",true);message(err?"GitHub sign-in failed: "+err:"Administrator sign-in required.");return}show("editor",true);$("signedIn").textContent="Signed in as @"+session.user.login;await load()}catch(e){message(e.message,"error")}}
-async function load(){busy=true;message("Loading "+kind+"…");try{const data=await req("/api/manage?kind="+kind);records=data.items;sha=data.sha;render();message("Ready. Changes are published to GitHub when you save.","good")}catch(e){message(e.message,"error")}finally{busy=false}}
+async function init(){const err=new URLSearchParams(location.search).get("error");try{const session=await req("/api/session");if(!session.configured){show("setup",true);message("Sign-in configuration is still needed.");return}if(!session.authenticated){show("login",true);message(err?"GitHub sign-in failed: "+err:"Administrator sign-in required.");return}show("editor",true);$("signedIn").textContent="Signed in as @"+session.user.login;await load();loadQueueCount()}catch(e){message(e.message,"error")}}
+async function load(){if(kind==="review"){await loadQueue();return;}busy=true;message("Loading "+kind+"…");try{const data=await req("/api/manage?kind="+kind);records=data.items;sha=data.sha;render();message("Ready. Changes are published to GitHub when you save.","good")}catch(e){message(e.message,"error")}finally{busy=false}}
 function render(){
  const q=$("filter").value.toLowerCase().trim(),rows=$("tableBody");rows.replaceChildren();$("tableHead").replaceChildren();
  const headers=kind==="prospects"?["Player","School","Class","Position","Offers","Commitment","Actions"]:["Headline","Date","Summary","Actions"];
@@ -56,7 +64,7 @@ function render(){
  $("listingTitle").textContent=kind==="prospects"?"Prospects, offers & commitments":"Recruiting news";
  $("newButton").textContent=kind==="prospects"?"+ Add prospect":"+ Add article";
 }
-function openForm(index){
+function openForm(index){if(kind==="review")return;
  editing=index;show("formPanel",true);show("listPanel",false);
  show("prospectFields",kind==="prospects");show("newsFields",kind==="news");
  $("formTitle").textContent=(index<0?"Add ":"Edit ")+(kind==="prospects"?"prospect":"news article");
@@ -78,12 +86,64 @@ $("recordForm").addEventListener("submit",event=>{event.preventDefault();let ite
  const next=records.slice();if(editing<0)next.push(item);else next[editing]=item;publish(next);
 });
 async function remove(index){if(!confirm("Permanently delete this published record?"))return;const next=records.filter((_,i)=>i!==index);await publish(next)}
-async function switchKind(next){if(busy)return;kind=next;closeForm();$("filter").value="";$("prospectsTab").className="btn "+(kind==="prospects"?"active":"outline");$("newsTab").className="btn "+(kind==="news"?"active":"outline");await load()}
+async function switchKind(next){if(busy)return;kind=next;closeForm();$("filter").value="";$("prospectsTab").className="btn "+(kind==="prospects"?"active":"outline");$("newsTab").className="btn "+(kind==="news"?"active":"outline");$("reviewTab").className="btn "+(kind==="review"?"active":"outline");show("listPanel",kind!=="review");show("reviewPanel",kind==="review");if(kind==="review"){await loadQueue()}else{await load()}}
 $("prospectsTab").addEventListener("click",()=>switchKind("prospects"));
 $("newsTab").addEventListener("click",()=>switchKind("news"));
 $("filter").addEventListener("input",render);
 $("newButton").addEventListener("click",()=>openForm(-1));
 $("cancelButton").addEventListener("click",closeForm);
 $("signout").addEventListener("click",async()=>{try{await req("/api/logout",{method:"POST"});location.href="/admin.html"}catch(e){message(e.message,"error")}});
+
+let pendingQueue=[],queueBusy=false;
+async function loadQueueCount(){
+ try{const d=await req("/api/review-submissions");const count=d.items.length;$("pendingCount").textContent=count?"("+count+(d.hasMore?"+":"")+")":"";}
+ catch(e){console.warn("Unable to load pending count",e.message)}
+}
+async function loadQueue(){
+ if(queueBusy)return;queueBusy=true;$("refreshQueue").disabled=true;$("queueStatus").textContent="Loading private submission queue…";
+ try{
+ const d=await req("/api/review-submissions");pendingQueue=d.items;renderQueue();
+ $("queueStatus").textContent=d.items.length+" pending submissions"+(d.hasMore?" (more submissions exist; process this page and refresh)":"");
+ $("pendingCount").textContent=d.items.length?"("+d.items.length+(d.hasMore?"+":"")+")":"";
+ }catch(e){$("queueStatus").textContent="Unable to load queue: "+e.message;message(e.message,"error")}
+ finally{queueBusy=false;$("refreshQueue").disabled=false}
+}
+function detail(label,value,container){
+ const box=document.createElement("div");box.append(node("strong",label),node("span",value||"—"));container.append(box);
+}
+function renderQueue(){
+ const parent=$("reviewCards");parent.replaceChildren();
+ if(!pendingQueue.length){const p=node("p","No submissions awaiting review.");p.className="muted";parent.append(p);return}
+ for(const s of pendingQueue){
+ const card=document.createElement("article");card.className="queue-card";
+ const name=node("h3",s.name||"Unknown prospect");card.append(name);
+ const meta=node("p","Submitted "+(s.submittedAt?new Date(s.submittedAt).toLocaleString():"recently"));meta.className="tip";card.append(meta);
+ const grid=document.createElement("div");grid.className="queue-detail";
+ detail("School",s.school,grid);detail("Graduation",s.year,grid);detail("Position",s.position,grid);
+ detail("Offers",Array.isArray(s.offers)?s.offers.join(", "):"",grid);detail("Commitment",s.commitment,grid);
+ const linkBox=document.createElement("div");linkBox.append(node("strong","Public evidence"));
+ try{const u=new URL(s.source);if(u.protocol==="https:"){const a=node("a","Open submitted source ↗");a.href=u.toString();a.target="_blank";a.rel="noopener noreferrer";linkBox.append(a)}else linkBox.append(node("span","Invalid URL"))}
+ catch{linkBox.append(node("span","Invalid URL"))}
+ grid.append(linkBox);card.append(grid);
+ if(s.notes){const notes=node("p",s.notes);notes.className="queue-notes";card.append(notes)}
+ const hint=node("p","Verify the source yourself before approval. Approval publishes the player's name, school, class, position, offers, commitment and source link, but not the private review notes.");hint.className="review-hint";card.append(hint);
+ const actions=document.createElement("div");actions.className="actions";
+ const approve=node("button","Approve & publish");approve.className="btn";approve.addEventListener("click",()=>reviewItem(s,"approve"));
+ const reject=node("button","Reject submission");reject.className="btn danger";reject.addEventListener("click",()=>reviewItem(s,"reject"));
+ actions.append(approve,reject);card.append(actions);parent.append(card);
+ }
+}
+async function reviewItem(item,action){
+ if(queueBusy)return;
+ if(!confirm(action==="approve"?"Have you verified the public recruiting source and are you ready to publish "+item.name+"?":"Reject and permanently delete the submission for "+item.name+"?"))return;
+ queueBusy=true;$("queueStatus").textContent=action==="approve"?"Publishing prospect…":"Rejecting submission…";
+ const buttons=$("reviewCards").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);
+ try{const result=await req("/api/review-submissions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,action})});
+ message(result.warning||("Submission "+(action==="approve"?"approved and published.":"rejected.")),"good");
+ }catch(e){message(e.message,"error")}
+ finally{queueBusy=false;await loadQueue()}
+}
+$("reviewTab").addEventListener("click",()=>switchKind("review"));
+$("refreshQueue").addEventListener("click",loadQueue);
 init();
 </script></body></html>
