@@ -41,3 +41,21 @@ A valid source URL is required for each prospect or recruiting news article. Sav
 - Revoke compromised GitHub OAuth access and rotate Vercel session keys promptly.
 - A separate database and moderation queue will be necessary for storing *private pending submissions* and for multiple editors with granular access.
 - The Vercel project has not yet been linked to the GitHub repository; source code changes may need manual Vercel deployment. The editor's data changes publish via GitHub raw content and do not require redeploying the static site.
+
+
+## Public prospect submissions (moderated queue)
+
+Submission form: https://alrecruiting.com/#submit
+Private review queue: https://alrecruiting.com/admin.html → Pending submissions
+
+- Incoming submissions are written as **private** JSON blobs to the Vercel Blob store attached to the AL Recruiting team.
+- Required fields: player name, school, class, position and a public HTTPS verification link. Optional: offers, commitment and public-context notes.
+- No email addresses, home addresses, phone numbers or personal contact details are requested.
+- The submission form uses a timestamped HMAC challenge, an invisible honeypot and a server-side per-IP 10-minute rate marker.
+- For stronger automated bot protection, configure Cloudflare Turnstile credentials in the Vercel production environment: TURNSTILE_SITE_KEY (public site key) and TURNSTILE_SECRET_KEY (sensitive secret). Both are required together. The backend validates every Turnstile response when those variables exist. After adding variables, redeploy.
+- **This baseline challenge and rate marker are not a substitute for a production CAPTCHA/WAF**, and the quota implementation uses Blob records that require periodic cleanup or a retention policy.
+- Only authenticated AL Recruiting administrators can list, approve or reject pending blobs. The GitHub OAuth account ID restriction remains in effect.
+- Approval requires the admin to verify the submitted public source. Approval copies only the public recruiting fields to data/prospects.json through GitHub's API and then removes the pending private blob. Notes are never published.
+- Rejection deletes the private pending blob without publishing.
+- The queue displays up to 500 items at a time and signals when there are more. Avoid receiving sensitive data; users may still type it into optional fields.
+- Data changes from the admin update GitHub immediately, while public browsing of raw.githubusercontent.com may be delayed by CDN caches.
