@@ -1,6 +1,6 @@
 const {list,get,del,put}=require("@vercel/blob");
 const {authorized,reply,sameOrigin}=require("../lib/shared");
-const {safeHighlight,height,weight,publishPhoto}=require("../lib/media");
+const {safeHighlight,height,weight,fortyTime,fortyTiming,publishPhoto}=require("../lib/media");
 function safe(s,max){return typeof s==="string"?s.trim().slice(0,max):""}
 function validUrl(s){try{const u=new URL(s);return u.protocol==="https:"&&!!u.hostname}catch{return false}}
 module.exports=async(req,res)=>{
@@ -31,13 +31,15 @@ module.exports=async(req,res)=>{
   const offers=typeof fields.offers==="string"?fields.offers.split(/[\n,]/).map(x=>safe(x,120)).filter(Boolean):null;
   const commitment=safe(fields.commitment,120),source=safe(fields.source,600),notes=safe(fields.notes,900);
   const h=height(fields.height),w=weight(fields.weight),highlights=safeHighlight(fields.highlights);
+  const dash=fortyTime(fields.fortyTime),timing=fortyTiming(fields.fortyTiming);
+  if(Boolean(fields.fortyTime)!==Boolean(fields.fortyTiming)||fields.fortyTime&&!dash||fields.fortyTiming&&!timing)return reply(res,422,{error:"Enter both a valid 40-yard dash time and laser/hand timing method, or leave both blank."});
   if(!name||!school||!Number.isInteger(year)||year<2026||year>2045||!["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"].includes(position))return reply(res,422,{error:"Player name, school, graduation year or position is invalid."});
   if(!offers||offers.length>60||fields.offers.length>4000)return reply(res,422,{error:"Enter no more than 60 college offers."});
   if(!validUrl(source)||source.length>600||!safeHighlight(source))return reply(res,422,{error:"Enter a valid HTTPS public recruiting source link."});
   if(fields.height&&!h||fields.weight&&!w||fields.highlights&&!highlights)return reply(res,422,{error:"Check height (e.g. 6'2\"), weight (70–450 lbs) or the HTTPS highlights URL."});
   if(fields.name?.length>100||fields.school?.length>120||String(fields.commitment||"").length>120||String(fields.notes||"").length>900)return reply(res,422,{error:"One of the fields is too long."});
   // Preserve the existing submission's ID, original submission timestamp, photo, and copyright attestation.
-  const updated={...item,name,school,year,position,offers:[...new Set(offers)],commitment,source,notes,height:h,weight:w,highlights,editedAt:new Date().toISOString(),editedBy:auth.user.login};
+  const updated={...item,name,school,year,position,offers:[...new Set(offers)],commitment,source,notes,height:h,weight:w,fortyTime:dash,fortyTiming:timing,highlights,editedAt:new Date().toISOString(),editedBy:auth.user.login};
   await put(pathname,JSON.stringify(updated),{access:"private",contentType:"application/json",addRandomSuffix:false,allowOverwrite:true});
   return reply(res,200,{ok:true,action:"edited",item:updated});
  }
@@ -63,7 +65,7 @@ module.exports=async(req,res)=>{
   if(bytes.length>1200000)return reply(res,422,{error:"Submitted photo exceeds maximum size"});
   photo=await publishPhoto(auth.token,bytes,item.photoExt);
  }
- const entry={name,school,year,position,offers:Array.isArray(item.offers)?[...new Set(item.offers.map(x=>safe(x,120)).filter(Boolean))].slice(0,60):[],commitment:safe(item.commitment,120),source,height:height(item.height),weight:weight(item.weight),highlights:safeHighlight(item.highlights),photo};
+ const entry={name,school,year,position,offers:Array.isArray(item.offers)?[...new Set(item.offers.map(x=>safe(x,120)).filter(Boolean))].slice(0,60):[],commitment:safe(item.commitment,120),source,height:height(item.height),weight:weight(item.weight),fortyTime:fortyTime(item.fortyTime),fortyTiming:fortyTiming(item.fortyTiming),highlights:safeHighlight(item.highlights),photo};
  const updated=Buffer.from(JSON.stringify([...players,entry],null,2)+"\n").toString("base64");
  const write=await fetch("https://api.github.com/repos/dgreen49/alrecruiting-website/contents/"+path,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({message:"Approve public prospect submission: "+name,content:updated,sha:file.sha,branch:"main"}),signal:AbortSignal.timeout(12000)});
  if(!write.ok)return reply(res,write.status===409?409:502,{error:"GitHub publication failed; submission remains in the queue."});
