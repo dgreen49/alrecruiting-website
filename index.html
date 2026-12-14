@@ -20,6 +20,7 @@ footer{margin-top:70px;background:#111217;color:#c5c5ce;padding:35px 0;font-size
 @media(max-width:520px){.topin{padding:15px 16px}.brand{font-size:20px}nav a{padding:6px 8px;font-size:13px}.heroin{padding:55px 17px 70px}.wrap{padding:0 16px}.stats{gap:7px}.stat{padding:16px 11px}.stat strong{font-size:24px}.stat small{font-size:10px}.area{padding-top:44px}.filters{grid-template-columns:1fr}.filters input{grid-column:auto}.titlebar h2{font-size:29px}}
 
 .submission-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:18px}.submission-panel{padding:28px}.submission-panel h3{font-size:25px;margin:0 0 8px}.submission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin-top:22px}.submission-grid label{font-size:13px;font-weight:800}.submission-grid .field{margin-top:6px}.submission-grid .full{grid-column:1/-1}.submission-grid textarea{resize:vertical}.submission-side{display:flex;flex-direction:column;gap:18px}.submission-side .socialmain{flex:1;min-height:225px}.agreement{display:flex;align-items:start;gap:11px;font-weight:500!important}.agreement input{margin:5px 0 0;accent-color:var(--red)}.honey{position:absolute!important;left:-99999px!important;width:1px;height:1px;overflow:hidden}.submission-error{color:#af182d!important}.submission-good{color:#176534!important}@media(max-width:850px){.submission-layout{grid-template-columns:1fr}}@media(max-width:520px){.submission-grid{grid-template-columns:1fr}.submission-panel{padding:18px}}
+.profile-link{color:#c51c32;text-decoration:none;font-weight:900}.profile-link:hover{text-decoration:underline}.profile-link:after{content:" ↗";font-size:12px;color:#858996}
 </style></head>
 <body>
 <header class="top"><div class="topin"><a class="brand" href="#top" aria-label="AL Recruiting home"><span class="brandmark">AL</span><span>RECRUITING</span></a>
@@ -64,6 +65,9 @@ const $=id=>document.getElementById(id);
 const clean=(v)=>String(v==null?"":v).trim();
 const td=(value)=>{const el=document.createElement("td");el.textContent=clean(value)||"—";return el;};
 function sourceLink(url){const cell=document.createElement("td");if(typeof url==="string"&&/^https:\/\/[a-z0-9.-]+(?:\/|$)/i.test(url)){const a=document.createElement("a");a.href=url;a.textContent="View source ↗";a.target="_blank";a.rel="noopener noreferrer";cell.append(a);}else{cell.textContent="—";}return cell;}
+const playerSlug=v=>String(v??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const profileHref=p=>"/players/"+[playerSlug(p.name),playerSlug(p.school),String(p.year)].join("-");
+const playerCell=p=>{const el=document.createElement("td");const a=document.createElement("a");a.href=profileHref(p);a.textContent=clean(p.name);a.className="profile-link";a.title="View "+clean(p.name)+" profile";el.append(a);return el;};
 let prospects=[],articles=[];
 function populate(){
  const totalOffers=prospects.reduce((n,p)=>n+(Array.isArray(p.offers)?p.offers.length:0),0);
@@ -74,13 +78,13 @@ function populate(){
  const filtered=prospects.filter(p=>(!year||String(p.year)===year)&&(!pos||clean(p.position).toUpperCase()===pos)&&(!term||[p.name,p.school,p.year,p.position,p.commitment,...(Array.isArray(p.offers)?p.offers:[])].join(" ").toLowerCase().includes(term)));
  $("resultCount").textContent=filtered.length+" matching prospects";
  const body=$("prospectRows");body.replaceChildren();
- filtered.forEach(p=>{const row=document.createElement("tr");[p.name,p.school,p.year,p.position,Array.isArray(p.offers)?p.offers.join(", "):"",p.commitment].forEach(x=>row.append(td(x)));body.append(row);});
+ filtered.forEach(p=>{const row=document.createElement("tr");row.append(playerCell(p));[p.school,p.year,p.position,Array.isArray(p.offers)?p.offers.join(", "):"",p.commitment].forEach(x=>row.append(td(x)));body.append(row);});
  $("prospectTable").hidden=filtered.length===0;$("emptyProspects").hidden=filtered.length>0;
  const offers=[];prospects.forEach(p=>(Array.isArray(p.offers)?p.offers:[]).forEach(o=>offers.push({p,o})));
- const ob=$("offerRows");ob.replaceChildren();offers.forEach(({p,o})=>{const row=document.createElement("tr");[p.name,p.school,p.year,o].forEach(v=>row.append(td(v)));row.append(sourceLink(p.source));ob.append(row);});
+ const ob=$("offerRows");ob.replaceChildren();offers.forEach(({p,o})=>{const row=document.createElement("tr");row.append(playerCell(p));[p.school,p.year,o].forEach(v=>row.append(td(v)));row.append(sourceLink(p.source));ob.append(row);});
  $("offersTable").hidden=offers.length===0;$("emptyOffers").hidden=offers.length>0;
  const commitments=prospects.filter(p=>clean(p.commitment));const cb=$("commitRows");cb.replaceChildren();
- commitments.forEach(p=>{const row=document.createElement("tr");[p.name,p.school,p.year,p.commitment].forEach(v=>row.append(td(v)));row.append(sourceLink(p.source));cb.append(row);});
+ commitments.forEach(p=>{const row=document.createElement("tr");row.append(playerCell(p));[p.school,p.year,p.commitment].forEach(v=>row.append(td(v)));row.append(sourceLink(p.source));cb.append(row);});
  $("commitmentsTable").hidden=commitments.length===0;$("emptyCommitments").hidden=commitments.length>0;
  if(articles.length){const cards=$("newsCards");cards.replaceChildren();articles.sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(a=>{const card=document.createElement("article");card.className="feature";const label=document.createElement("div");label.className="kicker";label.textContent=a.date||"Recruiting news";const h=document.createElement("h3");h.textContent=a.title;const p=document.createElement("p");p.textContent=a.summary||"";card.append(label,h,p);if(typeof a.url==="string"&&/^https:\/\/[a-z0-9.-]+(?:\/|$)/i.test(a.url)){const link=document.createElement("a");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Read source ↗";card.append(link);}cards.append(card);});}
 }
