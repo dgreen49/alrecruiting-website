@@ -1,4 +1,4 @@
-const {crypto,ORIGIN,reply,configured}=require("./_shared");
+const {crypto,ORIGIN,reply,configured}=require("../lib/shared");
 module.exports=async(req,res)=>{
  if(req.method!=="GET")return reply(res,405,{error:"Method not allowed"});
  if(!configured())return reply(res,503,{error:"GitHub sign-in needs to be configured. See the setup guide."});
