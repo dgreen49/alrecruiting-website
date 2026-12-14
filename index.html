@@ -2,7 +2,8 @@
 const $=id=>document.getElementById(id);
 const tabs=['Prospects','Offers','Commitments','News'];
 let tab='Prospects';
-$('nav').innerHTML=tabs.map(t=>'<button onclick="show(\''+t+'\')">'+t+'</button>').join('');
+$('nav').innerHTML=tabs.map(t=>'<button data-tab="'+t+'">'+t+'</button>').join('');
+document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>show(button.dataset.tab)));
 function show(t){
 tab=t;
 $('stats').innerHTML=[['Prospects','—'],['Offers','—'],['Commitments','—']].map(([name,n])=>'<div><b>'+n+'</b>'+name+'</div>').join('');
