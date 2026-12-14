@@ -1,0 +1,50 @@
+const {REPO,HEADER,authorized,reply,sameOrigin}=require("./_shared");
+const PATHS={prospects:"data/prospects.json",news:"data/news.json"};
+const raw=v=>typeof v==="string"?v.trim():"";
+const clean=(v,max)=>raw(v).slice(0,max);
+function validUrl(v){if(!v)return "";try{const u=new URL(String(v));if(u.protocol!=="https:"||!u.hostname||u.username||u.password||String(v).length>600)throw Error();return u.toString()}catch{throw Error("Each source must be a valid HTTPS link")}}
+function validate(input,kind){
+ if(!Array.isArray(input)||input.length>1500)throw Error("Expected a list of up to 1500 records");
+ return input.map((item,i)=>{
+ if(!item||typeof item!=="object"||Array.isArray(item))throw Error("Invalid record at row "+(i+1));
+ if(kind==="prospects"){
+ const name=clean(item.name,100),school=clean(item.school,120),position=clean(item.position,10).toUpperCase(),year=Number(item.year);
+ if(!name||!school||!["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"].includes(position)||!Number.isInteger(year)||year<2026||year>2045)throw Error("Incomplete player name, school, class, or position on row "+(i+1));
+ if(!Array.isArray(item.offers)||item.offers.length>60)throw Error("Invalid offers on row "+(i+1));
+ const offers=[...new Set(item.offers.map(x=>clean(x,120)).filter(Boolean))];
+ const source=validUrl(item.source);if(!source)throw Error("A public source URL is required for each published prospect");
+ return {name,school,year,position,offers,commitment:clean(item.commitment,120),source};
+ }
+ const title=clean(item.title,180),summary=clean(item.summary,650),date=raw(item.date),url=validUrl(item.url);
+ if(!title||!summary||!url||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(new Date(date+"T00:00:00Z").getTime()))throw Error("Invalid news title, date, summary or source on row "+(i+1));
+ return {title,date,summary,url};
+ });
+}
+async function gh(token,method,path,body){
+ const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+path,{method,headers:{...HEADER,Authorization:"Bearer "+token,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(12000)});
+ const json=await r.json().catch(()=>({}));return {status:r.status,ok:r.ok,data:json};
+}
+module.exports=async(req,res)=>{
+ res.setHeader("Cache-Control","no-store");
+ if(!["GET","PUT"].includes(req.method))return reply(res,405,{error:"Method not allowed"});
+ if(req.method==="PUT"&&!sameOrigin(req))return reply(res,403,{error:"Invalid request origin"});
+ const kind=String(req.query.kind||""),path=PATHS[kind];if(!path)return reply(res,400,{error:"Unknown record type"});
+ let auth;try{auth=await authorized(req)}catch(err){console.error("Auth unavailable",err.message);return reply(res,503,{error:"Authentication unavailable"})}
+ if(!auth)return reply(res,401,{error:"GitHub administrator sign-in required"});
+ if(req.method==="GET"){
+ try{const r=await gh(auth.token,"GET",path);if(!r.ok)return reply(res,r.status===403?403:502,{error:"Cannot load GitHub file ("+r.status+")"});
+ const content=JSON.parse(Buffer.from(r.data.content,"base64").toString("utf8"));return reply(res,200,{items:content,sha:r.data.sha})}
+ catch(err){console.error("Admin read error",err.message);return reply(res,502,{error:"Unable to load records"})}
+ }
+ if(!String(req.headers["content-type"]||"").startsWith("application/json"))return reply(res,415,{error:"JSON required"});
+ const size=Number(req.headers["content-length"]||"0");if(size>250000)return reply(res,413,{error:"Request too large"});
+ try{
+ const b=typeof req.body==="object"?req.body:JSON.parse(String(req.body||"{}"));
+ if(!b||typeof b.sha!=="string"||!Array.isArray(b.items))return reply(res,400,{error:"File version and items required"});
+ const items=validate(b.items,kind),content=Buffer.from(JSON.stringify(items,null,2)+"\n").toString("base64");
+ if(content.length>220000)return reply(res,413,{error:"Too many records for this editor"});
+ const result=await gh(auth.token,"PUT",path,{message:"Publish "+kind+" via AL Recruiting admin",content,sha:b.sha,branch:"main"});
+ if(!result.ok){if(result.status===409||result.status===422)return reply(res,409,{error:"Records changed in GitHub. Reload before retrying."});return reply(res,502,{error:"GitHub rejected update ("+result.status+"). Check OAuth permissions."})}
+ return reply(res,200,{ok:true,sha:result.data.content&&result.data.content.sha});
+ }catch(err){if(/Invalid|Incomplete|Each source|Expected|news|row|offers|public source/.test(err.message))return reply(res,422,{error:err.message});console.error("Admin write error",err.message);return reply(res,502,{error:"Unable to save records"})}
+};
