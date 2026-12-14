@@ -52,6 +52,8 @@ footer{margin-top:70px;background:#111217;color:#c5c5ce;padding:35px 0;font-size
 <label>Public verification URL *<input class="field" name="source" type="url" maxlength="600" pattern="https://.*" placeholder="https://..." required></label>
 <label>Height (optional)<input class="field" name="height" maxlength="12" placeholder="6'2&#34;"></label>
 <label>Weight in pounds (optional)<input class="field" name="weight" type="number" min="70" max="450" placeholder="185"></label>
+<label>40-yard dash time (seconds, optional)<input class="field" name="fortyTime" type="number" min="3" max="9.99" step="0.01" placeholder="4.52"></label>
+<label>40-yard dash timing method<select class="field" name="fortyTiming"><option value="">Select timing method</option><option value="laser">Laser timed</option><option value="hand">Hand timed</option></select><span class="small">If you enter a time, you must select how it was timed.</span></label>
 <label class="full">Highlight video URL (optional)<input class="field" name="highlights" type="url" pattern="https://.*" maxlength="600" placeholder="https://www.hudl.com/... or YouTube"></label>
 <label class="full">Player photo (optional)<input class="field" name="photoFile" type="file" accept="image/jpeg,image/png,image/webp"><span class="small">JPEG, PNG or WebP, up to 1.2 MB after automatic resizing. Photos should show only the player and be appropriate for public display. Do not include private identifying documents.</span></label>
 <label class="full agreement"><input type="checkbox" name="photoRights" id="photoRights"> <span><strong>Photo rights confirmation (required when uploading a photo):</strong> I confirm that I own the copyright to this photo, or have the copyright owner's permission to submit it and authorize AL Recruiting to display it publicly on its website and social sharing previews. I understand that credit alone does not grant permission to use someone else's photo.</span></label>
@@ -122,6 +124,7 @@ $("publicSubmission").addEventListener("submit",async event=>{
  button.disabled=true;status.className="small";status.textContent="Submitting securely…";
  const raw=Object.fromEntries(new FormData(form));
  const payload={...raw,challenge:submissionChallenge,confirmPublic:raw.confirmPublic==="on",turnstileToken};
+ if(Boolean(raw.fortyTime)!==Boolean(raw.fortyTiming)){status.className="small submission-error";status.textContent="Please provide both a 40-yard dash time and its timing method, or leave both blank.";button.disabled=false;return;}
  try{
  if(raw.photoFile&&raw.photoFile.size){if(!raw.photoRights)throw Error("Please confirm you have the rights or permission to publish the photo.");payload.photo=await encodePhoto(raw.photoFile);payload.photoRights=true;}else{payload.photo="";payload.photoRights=false;}
  delete payload.photoFile;
