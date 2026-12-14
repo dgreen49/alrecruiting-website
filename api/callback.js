@@ -1,4 +1,4 @@
-const {crypto,ORIGIN,cookie,seal,githubUser,configured,adminId}=require("./_shared");
+const {crypto,ORIGIN,cookie,seal,githubUser,configured,adminId}=require("../lib/shared");
 module.exports=async(req,res)=>{
  res.setHeader("Set-Cookie",["ar_oauth_state=; Path=/api; Max-Age=0; HttpOnly; Secure; SameSite=Lax","ar_oauth_pkce=; Path=/api; Max-Age=0; HttpOnly; Secure; SameSite=Lax"]);
  res.setHeader("Cache-Control","no-store");
