@@ -3,7 +3,7 @@
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#161820;background:#f5f6f9}*{box-sizing:border-box}body{margin:0;line-height:1.5}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:#b9182d}.top{background:#15151d;color:white;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.top strong{font-size:22px;font-weight:900;font-style:italic}.top strong span{color:#ff4056}.top a{color:white;text-decoration:none}.wrap{max-width:1100px;margin:auto;padding:28px 20px 60px}.panel{border:1px solid #e2e5eb;background:white;border-radius:12px;padding:25px;margin-bottom:18px;box-shadow:0 1px 7px #2020300a}h1{font-size:30px;margin:0 0 6px}h2{margin:0 0 16px;font-size:22px}.muted{color:#676b78}.hidden{display:none!important}.btn{border:0;background:#b91c32;color:white;border-radius:7px;padding:10px 16px;font-weight:800;display:inline-block;text-decoration:none}.btn:disabled{opacity:.6;cursor:wait}.outline{background:white;color:#181923;border:1px solid #b9c0cb}.danger{background:#99212c}.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:15px 0}.tabs{display:flex;gap:9px;flex-wrap:wrap}.tabs button.active{background:#181923;color:white}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.grid label{font-weight:750;font-size:13px}.field{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #bec4ce;border-radius:7px;background:white}.full{grid-column:1/-1}textarea.field{min-height:110px;resize:vertical}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}td,th{text-align:left;padding:12px;border-bottom:1px solid #e4e6ec}th{color:#727785;text-transform:uppercase;letter-spacing:1px;font-size:11px}td button{margin-right:8px}.status{padding:12px 15px;border-radius:8px;background:#eef5ff;color:#213c62;margin:12px 0}.status.error{background:#fff0f1;color:#a21323}.status.good{background:#eaf8ed;color:#18582b}.instructions li{margin:9px 0}.instructions code{background:#eeeef2;padding:3px 5px;border-radius:4px;word-break:break-all}.foot{color:#626877;font-size:13px;margin-top:18px}.tip{font-size:13px;color:#656d78}@media(max-width:640px){.grid{grid-template-columns:1fr}.wrap{padding:20px 12px}.panel{padding:16px}.top{padding:16px}.bar{align-items:stretch}}
 
 .queue-card{border:1px solid #d9dee7;border-radius:10px;padding:19px;margin:14px 0;background:#fcfcfd}.queue-card h3{margin:0 0 5px;font-size:21px}.queue-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.queue-detail div{min-width:0;overflow-wrap:anywhere}.queue-detail strong{display:block;font-size:12px;color:#727784;text-transform:uppercase;letter-spacing:.6px}.queue-card .actions{margin-top:13px}.queue-notes{background:#f3f5f9;padding:10px;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere}.review-hint{color:#755300;background:#fff7dc;padding:10px;border-radius:7px;font-size:13px}@media(max-width:600px){.queue-detail{grid-template-columns:1fr}}
-</style></head><body>
+.review-edit{margin-top:18px;padding:18px;border:1px solid #d8dce5;border-radius:10px;background:#f6f8fb}.review-edit h4{margin:0 0 10px;font-size:18px}.review-edit .grid{margin-top:12px}.review-edit label{font-weight:700;font-size:13px}.review-edit .field{margin-top:6px}.review-edit .smallnote{font-size:12px;color:#596271}.review-edit .actions{display:flex;flex-wrap:wrap;gap:8px}.review-edit .full{grid-column:1/-1}</style></head><body>
 <header class="top"><strong><span>AL</span> RECRUITING / ADMIN</strong><a href="/">← Back to website</a></header>
 <main class="wrap">
 <div class="panel"><h1>Recruiting Management</h1><p class="muted">Manage verified prospects, college offers, commitments, and recruiting articles. Changes are saved to your GitHub repository and become public shortly after publication.</p><div id="message" class="status" role="status" aria-live="polite">Checking administrator session…</div></div>
@@ -157,8 +157,66 @@ function renderQueue(){
  const actions=document.createElement("div");actions.className="actions";
  const approve=node("button","Approve & publish");approve.className="btn";approve.addEventListener("click",()=>reviewItem(s,"approve"));
  const reject=node("button","Reject submission");reject.className="btn danger";reject.addEventListener("click",()=>reviewItem(s,"reject"));
- actions.append(approve,reject);card.append(actions);parent.append(card);
+ const edit=node("button","Edit submission");edit.className="btn outline";edit.type="button";edit.addEventListener("click",()=>openEditSubmission(s,card));
+ actions.append(edit,approve,reject);card.append(actions);parent.append(card);
  }
+}
+
+function reviewField(form,label,key,value,options={}){
+ const wrapper=document.createElement("label");if(options.full)wrapper.className="full";
+ const text=node("span",label);wrapper.append(text);
+ let control;
+ if(options.select){
+  control=document.createElement("select");for(const val of options.select){const option=document.createElement("option");option.value=val;option.textContent=val||"Choose a position";control.append(option)}
+ }else if(options.textarea){control=document.createElement("textarea");control.rows=options.rows||3}
+ else{control=document.createElement("input");control.type=options.type||"text"}
+ control.className="field";control.name=key;control.value=String(value??"");if(options.required)control.required=true;
+ if(options.maxlength)control.maxLength=options.maxlength;
+ if(options.min!=null)control.min=options.min;if(options.max!=null)control.max=options.max;
+ if(options.placeholder)control.placeholder=options.placeholder;
+ wrapper.append(control);form.append(wrapper);
+ return control;
+}
+function openEditSubmission(item,card){
+ if(queueBusy)return;
+ const opened=card.querySelector(".review-edit");if(opened){opened.remove();return}
+ document.querySelectorAll(".review-edit").forEach(el=>el.remove());
+ const form=document.createElement("form");form.className="review-edit";
+ form.append(node("h4","Edit pending submission"));
+ const explanation=node("p","Correct spelling, capitalization, offers and other recruiting information here. Saving keeps the submission private and pending; it does not publish the player.");
+ explanation.className="smallnote";form.append(explanation);
+ const grid=document.createElement("div");grid.className="grid";
+ reviewField(grid,"Player name *","name",item.name,{required:true,maxlength:100});
+ reviewField(grid,"High school *","school",item.school,{required:true,maxlength:120});
+ reviewField(grid,"Graduation year *","year",item.year,{type:"number",required:true,min:2026,max:2045});
+ reviewField(grid,"Position *","position",item.position,{required:true,select:["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"]});
+ reviewField(grid,"College offers (one per line)","offers",Array.isArray(item.offers)?item.offers.join("\n"):"",{textarea:true,full:true,rows:4,maxlength:4000});
+ reviewField(grid,"College commitment","commitment",item.commitment,{maxlength:120});
+ reviewField(grid,"Public verification source URL *","source",item.source,{type:"url",required:true,maxlength:600,placeholder:"https://"});
+ reviewField(grid,"Height (e.g. 6'2\")","height",item.height,{maxlength:12});
+ reviewField(grid,"Weight (lbs)","weight",item.weight,{type:"number",min:70,max:450});
+ reviewField(grid,"Highlight video URL","highlights",item.highlights,{type:"url",maxlength:600});
+ reviewField(grid,"Private review notes (never published)","notes",item.notes,{textarea:true,full:true,rows:3,maxlength:900});
+ form.append(grid);
+ const photoText=node("p",item.photoExt?"The submitted photo and the original photo-rights confirmation stay attached unchanged.":"No photo is attached to this submission.");
+ photoText.className="smallnote";form.append(photoText);
+ const actions=document.createElement("div");actions.className="actions";
+ const save=node("button","Save corrections");save.type="submit";save.className="btn";
+ const cancel=node("button","Cancel editing");cancel.type="button";cancel.className="btn outline";cancel.addEventListener("click",()=>form.remove());
+ actions.append(save,cancel);form.append(actions);
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();if(queueBusy)return;
+  const fields=Object.fromEntries(new FormData(form));
+  save.disabled=true;cancel.disabled=true;queueBusy=true;
+  $("queueStatus").textContent="Saving corrections to the private queue…";
+  try{
+   await req("/api/review-submissions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,action:"edit",version:String(item.editedAt||item.submittedAt||""),fields})});
+   message("Corrections saved. Submission remains pending until you approve it.","good");
+  }catch(e){message(e.message,"error");$("queueStatus").textContent="Could not save corrections.";return}
+  finally{save.disabled=false;cancel.disabled=false;queueBusy=false}
+  await loadQueue();
+ });
+ card.append(form);form.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 async function reviewItem(item,action){
  if(queueBusy)return;
