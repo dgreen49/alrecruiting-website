@@ -1,4 +1,4 @@
-const {REPO,HEADER,authorized,reply,sameOrigin}=require("./_shared");
+const {REPO,HEADER,authorized,reply,sameOrigin}=require("../lib/shared");
 const PATHS={prospects:"data/prospects.json",news:"data/news.json"};
 const raw=v=>typeof v==="string"?v.trim():"";
 const clean=(v,max)=>raw(v).slice(0,max);
