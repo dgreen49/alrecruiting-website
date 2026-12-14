@@ -71,3 +71,9 @@ Photo handling: pictures from public submissions are stored in the **private Ver
 The player profile page renders approved photos, height, weight, highlight links, and photo-based Open Graph previews for social sharing. The admin editor preserves all these fields when saving older player records. The first two original players retain their current profiles until updated with new details.
 
 For legal/takedown requests, send a message through AL Recruiting's public Facebook or X accounts; promptly review any reported copyright ownership concerns.
+
+## Editing pending submissions before approval
+
+The authenticated admin dashboard's **Pending submissions** queue includes **Edit submission** on every pending card. The editor allows corrections to name, school, graduation year, position, college offers, college commitment, verification URL, measurements, highlight URL, and private notes. Click **Save corrections** to update the private submission in Vercel Blob; this **does not** publish or approve it. Use **Approve & publish** separately after checking the corrected details.
+
+Only authenticated GitHub administrators can edit. On save the server validates all editable fields, checks that the submission has not changed since it was loaded, and retains its original ID, submission time, submitted private photo and photo rights attestation. Photo rights cannot be changed via the editing form. A submission remains available for editing until approved or rejected.
