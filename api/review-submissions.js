@@ -1,4 +1,4 @@
-const {list,get,del}=require("@vercel/blob");
+const {list,get,del,put}=require("@vercel/blob");
 const {authorized,reply,sameOrigin}=require("../lib/shared");
 const {safeHighlight,height,weight,publishPhoto}=require("../lib/media");
 function safe(s,max){return typeof s==="string"?s.trim().slice(0,max):""}
@@ -18,9 +18,29 @@ module.exports=async(req,res)=>{
  return reply(res,200,{items,hasMore:!!cursor});
  }
  const b=req.body||{},id=safe(b.id,40),action=safe(b.action,20);
- if(!/^[a-f0-9-]{36}$/.test(id)||!["approve","reject"].includes(action))return reply(res,400,{error:"Invalid review request"});
+ if(!/^[a-f0-9-]{36}$/.test(id)||!["approve","reject","edit"].includes(action))return reply(res,400,{error:"Invalid review request"});
  const pathname="submissions/pending/"+id+".json",item=await load(pathname);
  if(item.id!==id)return reply(res,409,{error:"Invalid submission record"});
+ if(action==="edit"){
+  if(!String(req.headers["content-type"]||"").startsWith("application/json"))return reply(res,415,{error:"JSON body required"});
+  if(Number(req.headers["content-length"]||0)>16000)return reply(res,413,{error:"Edit request is too large"});
+  const fields=b.fields;
+  if(!fields||typeof fields!=="object"||Array.isArray(fields))return reply(res,400,{error:"Edited prospect fields are required"});
+  if(b.version!==String(item.editedAt||item.submittedAt||""))return reply(res,409,{error:"This submission has changed. Refresh the queue before editing again."});
+  const name=safe(fields.name,100),school=safe(fields.school,120),year=Number(fields.year),position=safe(fields.position,10).toUpperCase();
+  const offers=typeof fields.offers==="string"?fields.offers.split(/[\n,]/).map(x=>safe(x,120)).filter(Boolean):null;
+  const commitment=safe(fields.commitment,120),source=safe(fields.source,600),notes=safe(fields.notes,900);
+  const h=height(fields.height),w=weight(fields.weight),highlights=safeHighlight(fields.highlights);
+  if(!name||!school||!Number.isInteger(year)||year<2026||year>2045||!["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"].includes(position))return reply(res,422,{error:"Player name, school, graduation year or position is invalid."});
+  if(!offers||offers.length>60||fields.offers.length>4000)return reply(res,422,{error:"Enter no more than 60 college offers."});
+  if(!validUrl(source)||source.length>600||!safeHighlight(source))return reply(res,422,{error:"Enter a valid HTTPS public recruiting source link."});
+  if(fields.height&&!h||fields.weight&&!w||fields.highlights&&!highlights)return reply(res,422,{error:"Check height (e.g. 6'2\"), weight (70–450 lbs) or the HTTPS highlights URL."});
+  if(fields.name?.length>100||fields.school?.length>120||String(fields.commitment||"").length>120||String(fields.notes||"").length>900)return reply(res,422,{error:"One of the fields is too long."});
+  // Preserve the existing submission's ID, original submission timestamp, photo, and copyright attestation.
+  const updated={...item,name,school,year,position,offers:[...new Set(offers)],commitment,source,notes,height:h,weight:w,highlights,editedAt:new Date().toISOString(),editedBy:auth.user.login};
+  await put(pathname,JSON.stringify(updated),{access:"private",contentType:"application/json",addRandomSuffix:false,allowOverwrite:true});
+  return reply(res,200,{ok:true,action:"edited",item:updated});
+ }
  if(action==="reject"){if(item.photoExt&&["jpg","png","webp"].includes(item.photoExt))await del("submissions/photos/"+id+"."+item.photoExt).catch(()=>{});await del(pathname);return reply(res,200,{ok:true,action:"rejected"})}
  // Approval must only publish validated public fields; never publish submission notes.
  const name=safe(item.name,100),school=safe(item.school,120),position=safe(item.position,10).toUpperCase(),year=Number(item.year),source=safe(item.source,600);
