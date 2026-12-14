@@ -33,6 +33,8 @@
 <label>Public verification source URL *<input class="field" id="source" type="url" placeholder="https://" required></label>
 <label>Height (e.g. 6'2")<input class="field" id="height" maxlength="12" placeholder="6'2&#34;"></label>
 <label>Weight (lbs)<input class="field" id="weight" type="number" min="70" max="450" placeholder="185"></label>
+<label>40-yard dash (seconds)<input class="field" id="fortyTime" type="number" min="3" max="9.99" step="0.01" placeholder="4.52"></label>
+<label>40-yard dash timing method<select class="field" id="fortyTiming"><option value="">Not provided</option><option value="laser">Laser timed</option><option value="hand">Hand timed</option></select></label>
 <label class="full">Highlight video URL<input class="field" id="highlights" type="url" maxlength="600" placeholder="https://www.hudl.com/..."></label>
 <label class="full">Player photo (optional)<input class="field" id="adminPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"><span class="tip">Maximum 1.2 MB after automatic resizing. Only upload a photo that you own or have permission to publish.</span></label>
 <label class="full"><input type="checkbox" id="adminPhotoRights"> I own this photo or have copyright owner's permission to publish it on AL Recruiting. Required for new photo uploads.</label>
@@ -78,7 +80,7 @@ function openForm(index){if(kind==="review")return;
  $("recordForm").reset();$("currentPhoto").replaceChildren();
  for(const id of ["playerName","school","gradYear","source","headline","pubDate","articleUrl","summary"]){$(id).required=false}
  const needed=kind==="prospects"?["playerName","school","gradYear","source"]:["headline","pubDate","articleUrl","summary"];needed.forEach(id=>$(id).required=true);
- if(index<0){if(kind==="news")$("pubDate").value=new Date().toISOString().slice(0,10)}else{const r=records[index];if(kind==="prospects"){$("playerName").value=r.name||"";$("school").value=r.school||"";$("gradYear").value=r.year||"";$("position").value=r.position||"QB";$("offers").value=(r.offers||[]).join("\n");$("commitment").value=r.commitment||"";$("source").value=r.source||"";$("height").value=r.height||"";$("weight").value=r.weight||"";$("highlights").value=r.highlights||"";if(r.photo){const img=document.createElement("img");img.src=r.photo;img.alt="Current player photo";img.style.cssText="max-width:180px;max-height:150px;object-fit:cover;border-radius:8px";$("currentPhoto").append(img)}}else{$("headline").value=r.title||"";$("pubDate").value=r.date||"";$("articleUrl").value=r.url||"";$("summary").value=r.summary||""}}
+ if(index<0){if(kind==="news")$("pubDate").value=new Date().toISOString().slice(0,10)}else{const r=records[index];if(kind==="prospects"){$("playerName").value=r.name||"";$("school").value=r.school||"";$("gradYear").value=r.year||"";$("position").value=r.position||"QB";$("offers").value=(r.offers||[]).join("\n");$("commitment").value=r.commitment||"";$("source").value=r.source||"";$("height").value=r.height||"";$("weight").value=r.weight||"";$("highlights").value=r.highlights||"";$("fortyTime").value=r.fortyTime||"";$("fortyTiming").value=r.fortyTiming||"";if(r.photo){const img=document.createElement("img");img.src=r.photo;img.alt="Current player photo";img.style.cssText="max-width:180px;max-height:150px;object-fit:cover;border-radius:8px";$("currentPhoto").append(img)}}else{$("headline").value=r.title||"";$("pubDate").value=r.date||"";$("articleUrl").value=r.url||"";$("summary").value=r.summary||""}}
  $("formPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function closeForm(){show("formPanel",false);show("listPanel",true)}
@@ -88,9 +90,10 @@ async function publish(next){
  catch(e){message(e.message,"error")}finally{busy=false;$("saveButton").disabled=false}
 }
 $("recordForm").addEventListener("submit",async event=>{event.preventDefault();let item;
- if(kind==="prospects"){item={name:$("playerName").value.trim(),school:$("school").value.trim(),year:Number($("gradYear").value),position:$("position").value,offers:[...new Set($("offers").value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean))],commitment:$("commitment").value.trim(),source:$("source").value.trim(),height:$("height").value.trim(),weight:$("weight").value?Number($("weight").value):"",highlights:$("highlights").value.trim(),photo:editing>=0?(records[editing].photo||""):""}}
+ if(kind==="prospects"){item={name:$("playerName").value.trim(),school:$("school").value.trim(),year:Number($("gradYear").value),position:$("position").value,offers:[...new Set($("offers").value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean))],commitment:$("commitment").value.trim(),source:$("source").value.trim(),height:$("height").value.trim(),weight:$("weight").value?Number($("weight").value):"",highlights:$("highlights").value.trim(),fortyTime:$("fortyTime").value.trim(),fortyTiming:$("fortyTiming").value,photo:editing>=0?(records[editing].photo||""):""}}
  else{item={title:$("headline").value.trim(),date:$("pubDate").value,summary:$("summary").value.trim(),url:$("articleUrl").value.trim()}}
  try{
+ if(kind==="prospects"&&Boolean(item.fortyTime)!==Boolean(item.fortyTiming))throw Error("Enter both the 40-yard dash time and its timing method, or leave both blank.");
  if(kind==="prospects"&&$("adminPhotoFile").files?.length){
   if(!$("adminPhotoRights").checked)throw Error("Confirm you own the photo or have permission to publish it.");
   const photo=await encodeAdminPhoto($("adminPhotoFile").files[0]);
@@ -147,7 +150,7 @@ function renderQueue(){
  const meta=node("p","Submitted "+(s.submittedAt?new Date(s.submittedAt).toLocaleString():"recently"));meta.className="tip";card.append(meta);
  const grid=document.createElement("div");grid.className="queue-detail";
  detail("School",s.school,grid);detail("Graduation",s.year,grid);detail("Position",s.position,grid);
- detail("Offers",Array.isArray(s.offers)?s.offers.join(", "):"",grid);detail("Commitment",s.commitment,grid);detail("Height",s.height,grid);detail("Weight (lbs)",s.weight,grid);
+ detail("Offers",Array.isArray(s.offers)?s.offers.join(", "):"",grid);detail("Commitment",s.commitment,grid);detail("Height",s.height,grid);detail("Weight (lbs)",s.weight,grid);if(s.fortyTime)detail("40-yard dash",s.fortyTime+" sec ("+(s.fortyTiming==="laser"?"laser timed":s.fortyTiming==="hand"?"hand timed":"timing unreported")+")",grid);
  const linkBox=document.createElement("div");linkBox.append(node("strong","Public evidence"));
  try{const u=new URL(s.source);if(u.protocol==="https:"){const a=node("a","Open submitted source ↗");a.href=u.toString();a.target="_blank";a.rel="noopener noreferrer";linkBox.append(a)}else linkBox.append(node("span","Invalid URL"))}
  catch{linkBox.append(node("span","Invalid URL"))}
@@ -195,6 +198,8 @@ function openEditSubmission(item,card){
  reviewField(grid,"Public verification source URL *","source",item.source,{type:"url",required:true,maxlength:600,placeholder:"https://"});
  reviewField(grid,"Height (e.g. 6'2\")","height",item.height,{maxlength:12});
  reviewField(grid,"Weight (lbs)","weight",item.weight,{type:"number",min:70,max:450});
+ reviewField(grid,"40-yard dash time (seconds)","fortyTime",item.fortyTime,{type:"number",min:3,max:9.99});
+ reviewField(grid,"40-yard dash timing method","fortyTiming",item.fortyTiming,{select:["","laser","hand"]});
  reviewField(grid,"Highlight video URL","highlights",item.highlights,{type:"url",maxlength:600});
  reviewField(grid,"Private review notes (never published)","notes",item.notes,{textarea:true,full:true,rows:3,maxlength:900});
  form.append(grid);
@@ -207,6 +212,7 @@ function openEditSubmission(item,card){
  form.addEventListener("submit",async event=>{
   event.preventDefault();if(queueBusy)return;
   const fields=Object.fromEntries(new FormData(form));
+  if(Boolean(fields.fortyTime)!==Boolean(fields.fortyTiming)){message("Enter both the 40-yard dash time and its timing method, or leave both blank.","error");return;}
   save.disabled=true;cancel.disabled=true;queueBusy=true;
   $("queueStatus").textContent="Saving corrections to the private queue…";
   try{
