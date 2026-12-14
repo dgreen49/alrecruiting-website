@@ -1,6 +1,6 @@
 const {list,get,del}=require("@vercel/blob");
 const {authorized,reply,sameOrigin}=require("../lib/shared");
-const {randomUUID}=require("node:crypto");
+const {safeHighlight,height,weight,publishPhoto}=require("../lib/media");
 function safe(s,max){return typeof s==="string"?s.trim().slice(0,max):""}
 function validUrl(s){try{const u=new URL(s);return u.protocol==="https:"&&!!u.hostname}catch{return false}}
 module.exports=async(req,res)=>{
@@ -21,7 +21,7 @@ module.exports=async(req,res)=>{
  if(!/^[a-f0-9-]{36}$/.test(id)||!["approve","reject"].includes(action))return reply(res,400,{error:"Invalid review request"});
  const pathname="submissions/pending/"+id+".json",item=await load(pathname);
  if(item.id!==id)return reply(res,409,{error:"Invalid submission record"});
- if(action==="reject"){await del(pathname);return reply(res,200,{ok:true,action:"rejected"})}
+ if(action==="reject"){if(item.photoExt&&["jpg","png","webp"].includes(item.photoExt))await del("submissions/photos/"+id+"."+item.photoExt).catch(()=>{});await del(pathname);return reply(res,200,{ok:true,action:"rejected"})}
  // Approval must only publish validated public fields; never publish submission notes.
  const name=safe(item.name,100),school=safe(item.school,120),position=safe(item.position,10).toUpperCase(),year=Number(item.year),source=safe(item.source,600);
  if(!name||!school||!Number.isInteger(year)||!validUrl(source)||!["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"].includes(position))return reply(res,422,{error:"This submission needs correction before it can be approved"});
@@ -34,11 +34,20 @@ module.exports=async(req,res)=>{
  if(players.some(x=>safe(x.name,100).toLowerCase()===name.toLowerCase()&&safe(x.school,120).toLowerCase()===school.toLowerCase()&&Number(x.year)===year)){
  return reply(res,409,{error:"This player is already published. Update the existing player manually, then reject this duplicate submission."});
  }
- const entry={name,school,year,position,offers:Array.isArray(item.offers)?[...new Set(item.offers.map(x=>safe(x,120)).filter(Boolean))].slice(0,60):[],commitment:safe(item.commitment,120),source};
+ let photo="";
+ if(item.photoExt){
+  if(!item.photoRights||!["jpg","png","webp"].includes(item.photoExt))return reply(res,422,{error:"Photo publication rights have not been confirmed"});
+  const image=await get("submissions/photos/"+id+"."+item.photoExt,{access:"private",useCache:false});
+  if(!image||image.statusCode!==200)return reply(res,422,{error:"Submitted photo is missing"});
+  const bytes=Buffer.from(await new Response(image.stream).arrayBuffer());
+  if(bytes.length>1200000)return reply(res,422,{error:"Submitted photo exceeds maximum size"});
+  photo=await publishPhoto(auth.token,bytes,item.photoExt);
+ }
+ const entry={name,school,year,position,offers:Array.isArray(item.offers)?[...new Set(item.offers.map(x=>safe(x,120)).filter(Boolean))].slice(0,60):[],commitment:safe(item.commitment,120),source,height:height(item.height),weight:weight(item.weight),highlights:safeHighlight(item.highlights),photo};
  const updated=Buffer.from(JSON.stringify([...players,entry],null,2)+"\n").toString("base64");
  const write=await fetch("https://api.github.com/repos/dgreen49/alrecruiting-website/contents/"+path,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({message:"Approve public prospect submission: "+name,content:updated,sha:file.sha,branch:"main"}),signal:AbortSignal.timeout(12000)});
  if(!write.ok)return reply(res,write.status===409?409:502,{error:"GitHub publication failed; submission remains in the queue."});
- try{await del(pathname)}catch(e){console.error("Approved but cleanup failed",e?.message);return reply(res,200,{ok:true,action:"approved",warning:"Published, but pending item cleanup needs attention."})}
+ try{if(item.photoExt)await del("submissions/photos/"+id+"."+item.photoExt).catch(()=>{});await del(pathname)}catch(e){console.error("Approved but cleanup failed",e?.message);return reply(res,200,{ok:true,action:"approved",warning:"Published, but pending item cleanup needs attention."})}
  return reply(res,200,{ok:true,action:"approved"});
  }catch(e){console.error("Submission review error",e?.message);return reply(res,503,{error:"Unable to complete the review request"})}
 };
