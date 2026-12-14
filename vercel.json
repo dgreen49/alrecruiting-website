@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/players/:slug",
+      "destination": "/api/player?slug=:slug"
+    }
+  ]
+}
