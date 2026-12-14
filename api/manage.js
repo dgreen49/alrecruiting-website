@@ -1,4 +1,5 @@
 const {REPO,HEADER,authorized,reply,sameOrigin}=require("../lib/shared");
+const {safePhoto,safeHighlight,height,weight}=require("../lib/media");
 const PATHS={prospects:"data/prospects.json",news:"data/news.json"};
 const raw=v=>typeof v==="string"?v.trim():"";
 const clean=(v,max)=>raw(v).slice(0,max);
@@ -13,7 +14,11 @@ function validate(input,kind){
  if(!Array.isArray(item.offers)||item.offers.length>60)throw Error("Invalid offers on row "+(i+1));
  const offers=[...new Set(item.offers.map(x=>clean(x,120)).filter(Boolean))];
  const source=validUrl(item.source);if(!source)throw Error("A public source URL is required for each published prospect");
- return {name,school,year,position,offers,commitment:clean(item.commitment,120),source};
+ if(item.height&&!height(item.height))throw Error("Invalid height on row "+(i+1));
+ if(item.weight&&!weight(item.weight))throw Error("Invalid weight on row "+(i+1));
+ if(item.highlights&&!safeHighlight(item.highlights))throw Error("Invalid highlight URL on row "+(i+1));
+ if(item.photo&&!safePhoto(item.photo))throw Error("Invalid player photo URL on row "+(i+1));
+ return {name,school,year,position,offers,commitment:clean(item.commitment,120),source,height:height(item.height),weight:weight(item.weight),highlights:safeHighlight(item.highlights),photo:safePhoto(item.photo)};
  }
  const title=clean(item.title,180),summary=clean(item.summary,650),date=raw(item.date),url=validUrl(item.url);
  if(!title||!summary||!url||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(new Date(date+"T00:00:00Z").getTime()))throw Error("Invalid news title, date, summary or source on row "+(i+1));
