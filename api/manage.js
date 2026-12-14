@@ -1,5 +1,5 @@
 const {REPO,HEADER,authorized,reply,sameOrigin}=require("../lib/shared");
-const {safePhoto,safeHighlight,height,weight,fortyTime,fortyTiming}=require("../lib/media");
+const {safePhoto,safeHighlight,height,weight,fortyTime,fortyTiming,playerXAccount}=require("../lib/media");
 const PATHS={prospects:"data/prospects.json",news:"data/news.json"};
 const raw=v=>typeof v==="string"?v.trim():"";
 const clean=(v,max)=>raw(v).slice(0,max);
@@ -13,7 +13,7 @@ function validate(input,kind){
  if(!name||!school||!["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"].includes(position)||!Number.isInteger(year)||year<2026||year>2045)throw Error("Incomplete player name, school, class, or position on row "+(i+1));
  if(!Array.isArray(item.offers)||item.offers.length>60)throw Error("Invalid offers on row "+(i+1));
  const offers=[...new Set(item.offers.map(x=>clean(x,120)).filter(Boolean))];
- const source=validUrl(item.source);if(!source)throw Error("A public source URL is required for each published prospect");
+ const source=playerXAccount(item.source);if(!source)throw Error("A valid player X account URL is required for each published prospect");
  if(item.height&&!height(item.height))throw Error("Invalid height on row "+(i+1));
  if(item.weight&&!weight(item.weight))throw Error("Invalid weight on row "+(i+1));
  if(item.highlights&&!safeHighlight(item.highlights))throw Error("Invalid highlight URL on row "+(i+1));
