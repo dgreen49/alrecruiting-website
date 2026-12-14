@@ -1,4 +1,4 @@
-const {reply,sameOrigin}=require("./_shared");
+const {reply,sameOrigin}=require("../lib/shared");
 module.exports=async(req,res)=>{
  if(req.method!=="POST")return reply(res,405,{error:"Method not allowed"});
  if(!sameOrigin(req))return reply(res,403,{error:"Invalid request origin"});
