@@ -1,0 +1,44 @@
+const {list,get,del}=require("@vercel/blob");
+const {authorized,reply,sameOrigin}=require("../lib/shared");
+const {randomUUID}=require("node:crypto");
+function safe(s,max){return typeof s==="string"?s.trim().slice(0,max):""}
+function validUrl(s){try{const u=new URL(s);return u.protocol==="https:"&&!!u.hostname}catch{return false}}
+module.exports=async(req,res)=>{
+ if(!["GET","POST"].includes(req.method))return reply(res,405,{error:"Method not allowed"});
+ if(req.method==="POST"&&!sameOrigin(req))return reply(res,403,{error:"Invalid origin"});
+ let auth;try{auth=await authorized(req)}catch(e){return reply(res,503,{error:"Unable to authenticate"})}
+ if(!auth)return reply(res,401,{error:"Sign in as the AL Recruiting administrator"});
+ if(!process.env.BLOB_READ_WRITE_TOKEN)return reply(res,503,{error:"Private submission storage is not connected"});
+ const load=async pathname=>{const r=await get(pathname,{access:"private",useCache:false});if(!r||r.statusCode!==200)throw Error("Submission unavailable");return await new Response(r.stream).json()};
+ try{
+ if(req.method==="GET"){
+ let cursor,items=[],pages=0;
+ do{const response=await list({prefix:"submissions/pending/",limit:100,cursor});for(const item of response.blobs){if(!/^submissions\/pending\/[a-f0-9-]{36}\.json$/.test(item.pathname))continue;try{items.push(await load(item.pathname))}catch(e){console.error("Unreadable pending item",e?.message)}}cursor=response.hasMore?response.cursor:undefined;pages++}while(cursor&&pages<5);
+ items.sort((a,b)=>String(b.submittedAt).localeCompare(String(a.submittedAt)));
+ return reply(res,200,{items,hasMore:!!cursor});
+ }
+ const b=req.body||{},id=safe(b.id,40),action=safe(b.action,20);
+ if(!/^[a-f0-9-]{36}$/.test(id)||!["approve","reject"].includes(action))return reply(res,400,{error:"Invalid review request"});
+ const pathname="submissions/pending/"+id+".json",item=await load(pathname);
+ if(item.id!==id)return reply(res,409,{error:"Invalid submission record"});
+ if(action==="reject"){await del(pathname);return reply(res,200,{ok:true,action:"rejected"})}
+ // Approval must only publish validated public fields; never publish submission notes.
+ const name=safe(item.name,100),school=safe(item.school,120),position=safe(item.position,10).toUpperCase(),year=Number(item.year),source=safe(item.source,600);
+ if(!name||!school||!Number.isInteger(year)||!validUrl(source)||!["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"].includes(position))return reply(res,422,{error:"This submission needs correction before it can be approved"});
+ // Only approve when matched against a fresh version of the GitHub data to prevent overwriting editors.
+ const path="data/prospects.json",headers={Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",Authorization:"Bearer "+auth.token,"User-Agent":"ALRecruitingAdmin"};
+ const fetchResult=await fetch("https://api.github.com/repos/dgreen49/alrecruiting-website/contents/"+path,{headers,signal:AbortSignal.timeout(9000)});
+ if(!fetchResult.ok)return reply(res,502,{error:"Unable to read GitHub prospects"});
+ const file=await fetchResult.json(),players=JSON.parse(Buffer.from(file.content,"base64").toString("utf8"));
+ if(!Array.isArray(players))return reply(res,502,{error:"GitHub data isn't valid"});
+ if(players.some(x=>safe(x.name,100).toLowerCase()===name.toLowerCase()&&safe(x.school,120).toLowerCase()===school.toLowerCase()&&Number(x.year)===year)){
+ return reply(res,409,{error:"This player is already published. Update the existing player manually, then reject this duplicate submission."});
+ }
+ const entry={name,school,year,position,offers:Array.isArray(item.offers)?[...new Set(item.offers.map(x=>safe(x,120)).filter(Boolean))].slice(0,60):[],commitment:safe(item.commitment,120),source};
+ const updated=Buffer.from(JSON.stringify([...players,entry],null,2)+"\n").toString("base64");
+ const write=await fetch("https://api.github.com/repos/dgreen49/alrecruiting-website/contents/"+path,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({message:"Approve public prospect submission: "+name,content:updated,sha:file.sha,branch:"main"}),signal:AbortSignal.timeout(12000)});
+ if(!write.ok)return reply(res,write.status===409?409:502,{error:"GitHub publication failed; submission remains in the queue."});
+ try{await del(pathname)}catch(e){console.error("Approved but cleanup failed",e?.message);return reply(res,200,{ok:true,action:"approved",warning:"Published, but pending item cleanup needs attention."})}
+ return reply(res,200,{ok:true,action:"approved"});
+ }catch(e){console.error("Submission review error",e?.message);return reply(res,503,{error:"Unable to complete the review request"})}
+};
