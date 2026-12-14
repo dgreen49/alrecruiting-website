@@ -59,3 +59,15 @@ Private review queue: https://alrecruiting.com/admin.html → Pending submission
 - Rejection deletes the private pending blob without publishing.
 - The queue displays up to 500 items at a time and signals when there are more. Avoid receiving sensitive data; users may still type it into optional fields.
 - Data changes from the admin update GitHub immediately, while public browsing of raw.githubusercontent.com may be delayed by CDN caches.
+
+## Photos and recruiting measurements (December 2026)
+
+The public submission form now accepts optional height, weight (lbs), HTTPS highlights link and a JPEG, PNG or WebP player photo. The browser resizes uploaded photos and exports as JPEG before sending the picture, removing camera EXIF metadata. Photos over 1.2 MB after resizing are rejected.
+
+**Photo permission:** When someone provides a photo they must explicitly confirm that they own the copyright or have the owner's permission to authorize AL Recruiting to display it. An attestation is not independent verification: administrators should confirm permission and remove disputed photos promptly. Photo upload is optional; player information can still be submitted without an image.
+
+Photo handling: pictures from public submissions are stored in the **private Vercel Blob store** and can be previewed only by an authenticated administrator at `/api/pending-photo`. A photo is made public via the GitHub media directory only when the admin clicks Approve; rejected photos are deleted. Admin-edit uploads require the same rights confirmation but are published to GitHub immediately. Submitted photo files are not made public automatically.
+
+The player profile page renders approved photos, height, weight, highlight links, and photo-based Open Graph previews for social sharing. The admin editor preserves all these fields when saving older player records. The first two original players retain their current profiles until updated with new details.
+
+For legal/takedown requests, send a message through AL Recruiting's public Facebook or X accounts; promptly review any reported copyright ownership concerns.
