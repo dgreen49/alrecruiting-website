@@ -22,6 +22,7 @@ footer{margin-top:70px;background:#111217;color:#c5c5ce;padding:35px 0;font-size
 .submission-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:18px}.submission-panel{padding:28px}.submission-panel h3{font-size:25px;margin:0 0 8px}.submission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin-top:22px}.submission-grid label{font-size:13px;font-weight:800}.submission-grid .field{margin-top:6px}.submission-grid .full{grid-column:1/-1}.submission-grid textarea{resize:vertical}.submission-side{display:flex;flex-direction:column;gap:18px}.submission-side .socialmain{flex:1;min-height:225px}.agreement{display:flex;align-items:start;gap:11px;font-weight:500!important}.agreement input{margin:5px 0 0;accent-color:var(--red)}.honey{position:absolute!important;left:-99999px!important;width:1px;height:1px;overflow:hidden}.submission-error{color:#af182d!important}.submission-good{color:#176534!important}@media(max-width:850px){.submission-layout{grid-template-columns:1fr}}@media(max-width:520px){.submission-grid{grid-template-columns:1fr}.submission-panel{padding:18px}}
 .profile-link{color:#c51c32;text-decoration:none;font-weight:900}.profile-link:hover{text-decoration:underline}.profile-link:after{content:" ↗";font-size:12px;color:#858996}
 .player-measurements{color:#697181;font-size:11px;font-weight:700;line-height:1.6;margin-top:4px;white-space:normal;min-width:205px}.profile-link{display:inline-block}
+.player-x-link{display:block;width:max-content;max-width:100%;margin-top:4px;color:#b9192e;text-decoration:none;font-size:12px;font-weight:800}.player-x-link:hover{text-decoration:underline}
 </style></head>
 <body>
 <header class="top"><div class="topin"><a class="brand" href="#top" aria-label="AL Recruiting home"><span class="brandmark">AL</span><span>RECRUITING</span></a>
@@ -79,7 +80,7 @@ const playerCell=(p,withStats=false)=>{const el=document.createElement("td");con
  if(withStats){const parts=[];parts.push("HT: "+(clean(p.height)||"—"));parts.push("WT: "+(p.weight?clean(p.weight)+" lbs":"—"));
  const dash=Number(p.fortyTime),timing=p.fortyTiming==="laser"?"laser":p.fortyTiming==="hand"?"hand":"";
  parts.push("40: "+(Number.isFinite(dash)&&dash>=3&&dash<10&&timing?dash.toFixed(2)+"s ("+timing+")":"—"));
- const stats=document.createElement("div");stats.className="player-measurements";stats.textContent=parts.join(" · ");stats.setAttribute("aria-label","Player measurements: "+parts.join(", "));el.append(stats)}
+ const stats=document.createElement("div");stats.className="player-measurements";stats.textContent=parts.join(" · ");stats.setAttribute("aria-label","Player measurements: "+parts.join(", "));el.append(stats);if(typeof p.source==="string"&&/^https:\/\/(?:www\.)?(?:x\.com|twitter\.com)\/[A-Za-z0-9_]{1,15}\/?$/.test(p.source)){const x=document.createElement("a");x.href=p.source;x.textContent="View player on X ↗";x.className="player-x-link";x.target="_blank";x.rel="noopener noreferrer";el.append(x)}}
  return el;};
 let prospects=[],articles=[];
 function populate(){
