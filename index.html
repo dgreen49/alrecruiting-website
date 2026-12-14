@@ -105,6 +105,7 @@ $("publicSubmission").addEventListener("submit",async event=>{
  try{const r=await fetch("/api/submit-prospect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"Submission failed");
  status.className="small submission-good";status.textContent=data.message||"Submitted for review. Thank you!";form.reset();turnstileToken="";if(window.turnstile)window.turnstile.reset();
  await refreshSubmissionChallenge();
+ status.className="small submission-good";status.textContent=data.message||"Submitted for review. Thank you!";
  }catch(err){status.className="small submission-error";status.textContent=err.message;button.disabled=false;if(/expired|quickly/i.test(err.message))await refreshSubmissionChallenge()}
 });
 refreshSubmissionChallenge();
