@@ -30,7 +30,7 @@
 <label>Position *<select class="field" id="position"><option>QB</option><option>RB</option><option>WR</option><option>TE</option><option>OL</option><option>DL</option><option>LB</option><option>DB</option><option>ATH</option><option>K</option><option>P</option></select></label>
 <label class="full">College offers (one college per line)<textarea class="field" id="offers" maxlength="4000" placeholder="Alabama&#10;Auburn"></textarea></label>
 <label>College commitment<input class="field" id="commitment" maxlength="120" placeholder="Leave blank if uncommitted"></label>
-<label>Public verification source URL *<input class="field" id="source" type="url" placeholder="https://" required></label>
+<label>Player X (Twitter) profile URL *<input class="field" id="source" type="url" placeholder="https://x.com/username" required></label>
 <label>Height (e.g. 6'2")<input class="field" id="height" maxlength="12" placeholder="6'2&#34;"></label>
 <label>Weight (lbs)<input class="field" id="weight" type="number" min="70" max="450" placeholder="185"></label>
 <label>40-yard dash (seconds)<input class="field" id="fortyTime" type="number" min="3" max="9.99" step="0.01" placeholder="4.52"></label>
@@ -151,8 +151,8 @@ function renderQueue(){
  const grid=document.createElement("div");grid.className="queue-detail";
  detail("School",s.school,grid);detail("Graduation",s.year,grid);detail("Position",s.position,grid);
  detail("Offers",Array.isArray(s.offers)?s.offers.join(", "):"",grid);detail("Commitment",s.commitment,grid);detail("Height",s.height,grid);detail("Weight (lbs)",s.weight,grid);if(s.fortyTime)detail("40-yard dash",s.fortyTime+" sec ("+(s.fortyTiming==="laser"?"laser timed":s.fortyTiming==="hand"?"hand timed":"timing unreported")+")",grid);
- const linkBox=document.createElement("div");linkBox.append(node("strong","Public evidence"));
- try{const u=new URL(s.source);if(u.protocol==="https:"){const a=node("a","Open submitted source ↗");a.href=u.toString();a.target="_blank";a.rel="noopener noreferrer";linkBox.append(a)}else linkBox.append(node("span","Invalid URL"))}
+ const linkBox=document.createElement("div");linkBox.append(node("strong","Player X account"));
+ try{const u=new URL(s.source);if(u.protocol==="https:"){const a=node("a","View player on X ↗");a.href=u.toString();a.target="_blank";a.rel="noopener noreferrer";linkBox.append(a)}else linkBox.append(node("span","Invalid X URL"))}
  catch{linkBox.append(node("span","Invalid URL"))}
  grid.append(linkBox);if(s.highlights){const h=document.createElement("div");h.append(node("strong","Highlights"));try{const u=new URL(s.highlights);if(u.protocol==="https:"){const a=node("a","Open highlight video ↗");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";h.append(a)}}catch{}grid.append(h)}card.append(grid);if(s.photoExt&&["jpg","png","webp"].includes(s.photoExt)){const img=document.createElement("img");img.src="/api/pending-photo?id="+encodeURIComponent(s.id)+"&ext="+encodeURIComponent(s.photoExt);img.alt="Submitted player photo, pending review";img.style.cssText="display:block;max-width:260px;max-height:280px;object-fit:cover;border-radius:10px;margin:12px 0";card.append(img);const license=node("p",s.photoRights?"Submitter confirmed ownership or permission to publish this photo. Verify independently where possible.":"Photo rights not confirmed — do not approve.");license.className="review-hint";card.append(license)}
  if(s.notes){const notes=node("p",s.notes);notes.className="queue-notes";card.append(notes)}
@@ -195,7 +195,7 @@ function openEditSubmission(item,card){
  reviewField(grid,"Position *","position",item.position,{required:true,select:["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"]});
  reviewField(grid,"College offers (one per line)","offers",Array.isArray(item.offers)?item.offers.join("\n"):"",{textarea:true,full:true,rows:4,maxlength:4000});
  reviewField(grid,"College commitment","commitment",item.commitment,{maxlength:120});
- reviewField(grid,"Public verification source URL *","source",item.source,{type:"url",required:true,maxlength:600,placeholder:"https://"});
+ reviewField(grid,"Player X (Twitter) account URL *","source",item.source,{type:"url",required:true,maxlength:600,placeholder:"https://"});
  reviewField(grid,"Height (e.g. 6'2\")","height",item.height,{maxlength:12});
  reviewField(grid,"Weight (lbs)","weight",item.weight,{type:"number",min:70,max:450});
  reviewField(grid,"40-yard dash time (seconds)","fortyTime",item.fortyTime,{type:"number",min:3,max:9.99});
