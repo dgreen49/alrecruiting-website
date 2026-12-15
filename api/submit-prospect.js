@@ -38,18 +38,23 @@ module.exports=async(req,res)=>{
  if(b.height&&!h||b.weight&&!w||b.highlights&&!highlights)return reply(res,422,{error:"Check height (example: 6\'2\"), weight (pounds), or highlight URL."});
  if(b.photo&&!b.photoRights)return reply(res,422,{error:"Confirm you own the photo or have permission to authorize its publication."});
  let photo=null;try{if(b.photo)photo=unpack(b.photo)}catch(e){return reply(res,422,{error:e.message})}
- if(!name||!school||!Number.isInteger(year)||year<2026||year>2045||!["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"].includes(position)||!source)return reply(res,422,{error:"Complete required fields and enter the player’s X profile link, such as https://x.com/username (not an individual post)."});
+ if(!name||!school||!Number.isInteger(year)||year<2026||year>2045||!["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"].includes(position)||!source)return reply(res,422,{error:"Complete required fields and enter the player’s X username (for example, @PlayerUsername)."});
  if(!b.confirmPublic)return reply(res,422,{error:"Please confirm that the information is public and appropriate to share."});
  if((process.env.TURNSTILE_SECRET_KEY&&!process.env.TURNSTILE_SITE_KEY)||(process.env.TURNSTILE_SITE_KEY&&!process.env.TURNSTILE_SECRET_KEY))return reply(res,503,{error:"Anti-spam verification is not configured correctly."});
  try{
  if(!await verifyTurnstile(b.turnstileToken,req))return reply(res,422,{error:"Anti-spam verification failed. Please try again."});
- // Rate-limit by IP via an atomic private blob in a fixed 10-minute window.
+ // Up to three submissions per IP in a fixed 10-minute window, using atomic private markers.
+ // This permits "Add Another Prospect" while retaining a basic abuse limit.
  const ip=String(req.headers["x-forwarded-for"]||req.socket?.remoteAddress||"unknown").split(",")[0].trim();
  const windowId=Math.floor(Date.now()/600000);
  const hash=crypto.createHmac("sha256",process.env.SESSION_SECRET).update(ip).digest("hex").slice(0,32);
- const marker="submissions/limits/"+windowId+"/"+hash+".txt";
- try{await put(marker,"1",{access:"private",contentType:"text/plain",addRandomSuffix:false,allowOverwrite:false})}
- catch(e){if(/already|exists|conflict|409/i.test(String(e.message||"")))return reply(res,429,{error:"Please wait a few minutes before submitting another prospect."});throw e}
+ let rateSlot=false;
+ for(let i=0;i<3;i++){
+  const marker="submissions/limits/"+windowId+"/"+hash+(i?"-"+i:"")+".txt";
+  try{await put(marker,"1",{access:"private",contentType:"text/plain",addRandomSuffix:false,allowOverwrite:false});rateSlot=true;break}
+  catch(e){if(/already|exists|conflict|409/i.test(String(e.message||"")))continue;throw e}
+ }
+ if(!rateSlot)return reply(res,429,{error:"You have submitted several prospects recently. Please try again after the 10-minute submission window."});
  const id=crypto.randomUUID(),record={id,name,school,year,position,offers:[...new Set(offers)],commitment,source,notes,height:h,weight:w,fortyTime:dash,fortyTiming:timing,highlights,photoRights:!!photo&&b.photoRights===true,photoExt:photo?.ext||"",submittedAt:new Date().toISOString()};
  if(photo)await put("submissions/photos/"+id+"."+photo.ext,photo.bytes,{access:"private",contentType:photo.mime,addRandomSuffix:false,allowOverwrite:false});
  await put("submissions/pending/"+id+".json",JSON.stringify(record),{access:"private",contentType:"application/json",addRandomSuffix:false,allowOverwrite:false});
