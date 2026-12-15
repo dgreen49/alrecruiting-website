@@ -105,7 +105,19 @@ function populate(){
  if(articles.length){const cards=$("newsCards");cards.replaceChildren();articles.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.publishedAt||"").localeCompare(String(a.publishedAt||""))).forEach(a=>{const card=document.createElement("article");card.className="feature";const label=document.createElement("div");label.className="kicker";label.textContent=a.date||"Recruiting news";const h=document.createElement("h3");h.textContent=a.title;const p=document.createElement("p");p.textContent=a.summary||"";if(Array.isArray(a.images)&&a.images[0]&&/^https:\/\/raw\.githubusercontent\.com\//.test(a.images[0])){const image=document.createElement("img");image.src=a.images[0];image.loading="lazy";image.alt="Recruiting news photo";image.style.cssText="width:100%;height:185px;object-fit:cover;border-radius:8px;margin:10px 0";card.prepend(image)}card.append(label,h,p);if(a.id){const link=document.createElement("a");link.href="/news/"+encodeURIComponent(a.id);link.textContent="Read story ↗";card.append(link)}else if(typeof a.url==="string"&&/^https:\/\/[a-z0-9.-]+(?:\/|$)/i.test(a.url)){const link=document.createElement("a");link.href=a.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Read source ↗";card.append(link);}cards.append(card);});}
 }
 async function loadData(){
- try{const [p,n]=await Promise.all([fetch("https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/data/prospects.json?v="+Date.now(),{cache:"no-store"}),fetch("https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/data/news.json?v="+Date.now(),{cache:"no-store"})]);if(!p.ok||!n.ok)throw Error("Data unavailable");const pd=await p.json(),nd=await n.json();if(!Array.isArray(pd)||!Array.isArray(nd))throw Error("Invalid data format");prospects=pd.filter(x=>x&&typeof x==="object"&&clean(x.name)&&clean(x.school));articles=nd.filter(x=>x&&typeof x==="object"&&clean(x.title));}catch(err){console.warn("AL Recruiting data is temporarily unavailable",err);}populate();
+ const results=await Promise.allSettled([
+  fetch("/api/public-data?kind=prospects",{cache:"no-store"}),
+  fetch("/api/public-data?kind=news",{cache:"no-store"})
+ ]);
+ for(let i=0;i<results.length;i++){
+  try{
+   if(results[i].status!=="fulfilled"||!results[i].value.ok)throw Error("Feed unavailable");
+   const d=await results[i].value.json();if(!Array.isArray(d.items))throw Error("Invalid feed");
+   if(i===0)prospects=d.items.filter(x=>x&&typeof x==="object"&&clean(x.name)&&clean(x.school));
+   else articles=d.items.filter(x=>x&&typeof x==="object"&&clean(x.title));
+  }catch(err){console.warn(i===0?"Prospect directory temporarily unavailable":"News feed temporarily unavailable",err)}
+ }
+ populate();
 }
 ["search","classFilter","positionFilter"].forEach(id=>$(id).addEventListener("input",populate));
 $("year").textContent=new Date().getFullYear();populate();loadData();
