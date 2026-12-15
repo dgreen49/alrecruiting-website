@@ -1,5 +1,6 @@
 const {REPO,HEADER,authorized,reply,sameOrigin}=require("../lib/shared");
 const {safePhoto,safeHighlight,height,weight,fortyTime,fortyTiming,playerXAccount}=require("../lib/media");
+const {validate:validateNews,headline:newsHeadline}=require("../lib/news");
 const PATHS={prospects:"data/prospects.json",news:"data/news.json"};
 const raw=v=>typeof v==="string"?v.trim():"";
 const clean=(v,max)=>raw(v).slice(0,max);
@@ -20,6 +21,12 @@ function validate(input,kind){
  if(item.photo&&!safePhoto(item.photo))throw Error("Invalid player photo URL on row "+(i+1));
  if(Boolean(item.fortyTime)!==Boolean(item.fortyTiming)||item.fortyTime&&!fortyTime(item.fortyTime)||item.fortyTiming&&!fortyTiming(item.fortyTiming))throw Error("40-yard dash requires a valid time and laser/hand timing method on row "+(i+1));
  return {name,school,year,position,offers,commitment:clean(item.commitment,120),source,height:height(item.height),weight:weight(item.weight),fortyTime:fortyTime(item.fortyTime),fortyTiming:fortyTiming(item.fortyTiming),highlights:safeHighlight(item.highlights),photo:safePhoto(item.photo)};
+ }
+ if(item.id&&item.type){
+  if(!/^[a-f0-9-]{36}$/.test(item.id))throw Error("Invalid news ID on row "+(i+1));
+  const p=validateNews(item),imgs=Array.isArray(item.images)?item.images.map(safePhoto).filter(Boolean).slice(0,3):[];
+  const displayTitle=clean(item.title,180)||newsHeadline(p);
+  return {...p,id:item.id,title:displayTitle,summary:clean(item.summary,650),images:imgs,url:validUrl(item.url)||p.source||"",publishedAt:clean(item.publishedAt,40)};
  }
  const title=clean(item.title,180),summary=clean(item.summary,650),date=raw(item.date),url=validUrl(item.url);
  if(!title||!summary||!url||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(new Date(date+"T00:00:00Z").getTime()))throw Error("Invalid news title, date, summary or source on row "+(i+1));
