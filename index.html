@@ -51,7 +51,7 @@ footer{margin-top:70px;background:#111217;color:#c5c5ce;padding:35px 0;font-size
 <label>Position *<select class="field" name="position" required><option value="">Select position</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option><option>OL</option><option>DL</option><option>LB</option><option>DB</option><option>ATH</option><option>K</option><option>P</option></select></label>
 <label class="full">College offers (one per line, if any)<textarea class="field" name="offers" rows="3" maxlength="1000" placeholder="College names, one per line"></textarea></label>
 <label>College commitment (if any)<input class="field" name="commitment" maxlength="120" placeholder="Leave blank if uncommitted"></label>
-<label class="full">Player X (Twitter) profile link *<input class="field" name="source" type="url" maxlength="600" pattern="https://.*" placeholder="https://x.com/PlayerUsername" required><span class="small">Enter the player’s X profile (not a specific post). This helps college coaches find and follow the athlete.</span></label>
+<label class="full">Player X (Twitter) username *<input class="field" name="source" type="text" maxlength="16" pattern="@?[A-Za-z0-9_]{1,15}" placeholder="@PlayerUsername" autocomplete="off" required><span class="small">Just enter the username, with or without @. We’ll automatically link it to the player’s X profile so college coaches can find them.</span></label>
 <label>Height (optional)<input class="field" name="height" maxlength="12" placeholder="6'2&#34;"></label>
 <label>Weight in pounds (optional)<input class="field" name="weight" type="number" min="70" max="450" placeholder="185"></label>
 <label>40-yard dash time (seconds, optional)<input class="field" name="fortyTime" type="number" min="3" max="9.99" step="0.01" placeholder="4.52"></label>
@@ -131,6 +131,7 @@ $("publicSubmission").addEventListener("submit",async event=>{
  button.disabled=true;status.className="small";status.textContent="Submitting securely…";
  const raw=Object.fromEntries(new FormData(form));
  const payload={...raw,challenge:submissionChallenge,confirmPublic:raw.confirmPublic==="on",turnstileToken};
+ if(!/^@?[A-Za-z0-9_]{1,15}$/.test(String(raw.source||"").trim())){status.className="small submission-error";status.textContent="Please enter a valid X username (example: @PlayerUsername).";button.disabled=false;return;}
  if(Boolean(raw.fortyTime)!==Boolean(raw.fortyTiming)){status.className="small submission-error";status.textContent="Please provide both a 40-yard dash time and its timing method, or leave both blank.";button.disabled=false;return;}
  try{
  if(raw.photoFile&&raw.photoFile.size){if(!raw.photoRights)throw Error("Please confirm you have the rights or permission to publish the photo.");payload.photo=await encodePhoto(raw.photoFile);payload.photoRights=true;}else{payload.photo="";payload.photoRights=false;}
