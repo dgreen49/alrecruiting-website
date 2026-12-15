@@ -1,0 +1,2 @@
+const handlers={submit:require("../lib/news-handlers/submit-news"),review:require("../lib/news-handlers/review-news"),photo:require("../lib/news-handlers/news-photo"),article:require("../lib/news-handlers/news-article")};
+module.exports=(req,res)=>{const action=typeof req.query.action==="string"?req.query.action:"";if(!Object.hasOwn(handlers,action))return res.status(404).json({error:"News endpoint unavailable"});return handlers[action](req,res)};
