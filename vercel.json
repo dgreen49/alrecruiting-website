@@ -3,6 +3,10 @@
     {
       "source": "/players/:slug",
       "destination": "/api/player?slug=:slug"
+    },
+    {
+      "source": "/news/:id",
+      "destination": "/api/news-article?id=:id"
     }
   ]
 }
