@@ -1,5 +1,13 @@
+const extraHandlers={
+ "submit-news":require("../lib/news-handlers/submit-news"),
+ "review-news":require("../lib/news-handlers/review-news"),
+ "news-photo":require("../lib/news-handlers/news-photo"),
+ "news-article":require("../lib/news-handlers/news-article")
+};
 const {reply}=require("../lib/shared");
 module.exports=async(req,res)=>{
+ const action=String(req.query?.kind||"");
+ if(Object.prototype.hasOwnProperty.call(extraHandlers,action))return extraHandlers[action](req,res);
  if(req.method!=="GET")return reply(res,405,{error:"Method not allowed"});
  const kind=String(req.query.kind||"");
  if(!["prospects","news"].includes(kind))return reply(res,400,{error:"Unknown public data"});
