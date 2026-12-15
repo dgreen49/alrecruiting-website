@@ -11,6 +11,8 @@
     "source": "https://x.com/RevelationClark",
     "height": "",
     "weight": "",
+    "fortyTime": "",
+    "fortyTiming": "",
     "highlights": "",
     "photo": ""
   },
@@ -26,7 +28,26 @@
     "source": "https://x.com/tha_kidii",
     "height": "",
     "weight": "",
+    "fortyTime": "",
+    "fortyTiming": "",
     "highlights": "",
+    "photo": ""
+  },
+  {
+    "name": "Beckham Newell",
+    "school": "Homewood High School",
+    "year": 2028,
+    "position": "WR",
+    "offers": [
+      "Samford"
+    ],
+    "commitment": "",
+    "source": "https://x.com/BeckamNewell",
+    "height": "",
+    "weight": "",
+    "fortyTime": "",
+    "fortyTiming": "",
+    "highlights": "https://www.hudl.com/profile/19965750/Beckam-Newell",
     "photo": ""
   }
 ]
