@@ -6,7 +6,7 @@
     },
     {
       "source": "/news/:id",
-      "destination": "/api/news?action=article&id=:id"
+      "destination": "/api/public-data?kind=news-article&id=:id"
     }
   ]
 }
