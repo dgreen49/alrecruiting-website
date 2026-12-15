@@ -34,8 +34,10 @@
         "url": "https://sports.yahoo.com/college-football/articles/ej-crowell-set-return-alabama-141329506.html"
       }
     ],
-    "images": [],
-    "photoCredit": "",
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/9/9c/CrimsonTideAlogo.png"
+    ],
+    "photoCredit": "University of Alabama logo, via Wikimedia Commons",
     "publishedAt": "2026-12-15T21:31:00Z"
   }
 ]
