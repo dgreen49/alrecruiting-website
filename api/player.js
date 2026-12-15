@@ -13,8 +13,11 @@ module.exports=async(req,res)=>{
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)||id.length>230)return errorPage(res,404,"Prospect not found");
  try{
  const base="https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/data/";
- const r=await fetch(base+"prospects.json",{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error("GitHub unavailable");
- const players=await r.json();if(!Array.isArray(players))throw Error("Invalid data");
+ const r=await fetch("https://api.github.com/repos/dgreen49/alrecruiting-website/contents/data/prospects.json",{headers:{Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"ALRecruitingPublicSite"},cache:"no-store",signal:AbortSignal.timeout(9000)});
+ let players;
+ if(r.ok){const file=await r.json();players=JSON.parse(Buffer.from(file.content,"base64").toString("utf8"))}
+ else{const backup=await fetch(base+"prospects.json?ts="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(9000)});if(!backup.ok)throw Error("GitHub unavailable");players=await backup.json()}
+ if(!Array.isArray(players))throw Error("Invalid data");
  const p=players.find(p=>p&&key(p)===id);if(!p)return errorPage(res,404,"Prospect not found");
  const name=String(p.name||""),school=String(p.school||""),year=String(p.year||""),position=String(p.position||"");
  const offers=Array.isArray(p.offers)?p.offers.filter(v=>typeof v==="string"&&v.trim()).slice(0,60):[];
