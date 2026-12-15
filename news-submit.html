@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><title>Submit Recruiting News | AL Recruiting</title>
+<meta name="description" content="Report Alabama football recruiting visits, offers, commitments, decommitments and camps. Attach photos for review.">
+<style>
+:root{--red:#e11d2e;--ink:#15161c;--muted:#656d79;--line:#dfe1e7}*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif;background:#f5f6f9;color:var(--ink)}header{background:#111217;color:white}header .inner{max-width:1020px;margin:auto;padding:21px;display:flex;align-items:center;justify-content:space-between;gap:14px}header a{color:#fff;text-decoration:none;font-weight:800}header .brand{font-size:24px;font-style:italic;font-weight:1000}header .brand span{background:var(--red);border-radius:6px;padding:3px 9px}.hero{background:linear-gradient(110deg,#13131b,#73182d);color:#fff}.hero .inner{max-width:1020px;padding:48px 21px 62px;margin:auto}.eyebrow{color:#ff9ca5;text-transform:uppercase;font-weight:900;letter-spacing:2px;font-size:12px}.hero h1{font-size:clamp(35px,5.2vw,58px);line-height:1.12;letter-spacing:-2px;margin:10px 0 14px}.hero p{color:#f3dfe4;max-width:700px}.wrap{max-width:1020px;margin:-28px auto 80px;padding:0 21px;position:relative}.panel{border:1px solid var(--line);border-radius:13px;background:#fff;padding:30px;box-shadow:0 6px 25px #11121712}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}label{display:block;font-size:13px;font-weight:800}.field{display:block;width:100%;border:1px solid #c8cdd7;border-radius:7px;background:white;color:#181b24;padding:11px 12px;margin-top:6px;font:inherit;font-weight:400}.full{grid-column:1/-1}.hint{display:block;margin-top:6px;color:var(--muted);font-weight:450;font-size:12px}.check{display:flex;align-items:flex-start;gap:11px;font-size:13px;font-weight:550}.check input{margin-top:5px;accent-color:var(--red)}.btn{background:var(--red);border:0;border-radius:8px;padding:13px 19px;color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer}.btn:disabled{opacity:.6;cursor:wait}.hidden,[hidden]{display:none!important}.thanks{text-align:center;padding:50px 10px}.thanks .circle{display:grid;place-items:center;width:70px;height:70px;margin:auto;background:#e4f5e8;color:#167141;border-radius:50%;font-size:38px;font-weight:900}.thanks h2{font-size:30px;margin:14px 0}.thanks p{max-width:580px;color:var(--muted);margin:0 auto 25px}.error{color:#b51d2f}.good{color:#17683d}.home{color:#e8e8f0}.notice{background:#f8f9fb;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:25px;color:#4c5564}.honey{position:absolute;left:-10000px}.preview{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}.preview img{width:104px;height:104px;object-fit:cover;border-radius:8px}@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:20px}.hero .inner{padding-bottom:50px}}
+</style></head><body>
+<header><div class="inner"><a class="brand" href="/"><span>AL</span> RECRUITING</a><a class="home" href="/#news">← Recruiting News</a></div></header>
+<section class="hero"><div class="inner"><div class="eyebrow">Share Recruiting News</div><h1>Visits. Offers. Commitments.</h1><p>Have recruiting news to share? Submit the event date and details. You don't need to fill out a full player profile.</p></div></section>
+<main class="wrap"><div class="panel">
+<form id="tipForm"><div class="notice"><strong>Dates matter.</strong> Enter the actual date of the college visit, commitment, offer, or announcement. Stories will be displayed in event-date order, regardless of when they are submitted.</div>
+<div class="grid">
+<label>What kind of news? *<select class="field" name="type" required><option value="">Select news type</option><option value="visit">College Visit</option><option value="offer">New Offer</option><option value="commitment">Commitment</option><option value="decommitment">Decommitment</option><option value="camp">Camp / Event</option><option value="other">Other News</option></select></label>
+<label>Event date *<input class="field" name="date" type="date" required><span class="hint">For a visit, enter the visit date. For a commitment, enter the announcement date.</span></label>
+<label class="full">Does the player already have an AL Recruiting profile?<select class="field" id="profileStatus" name="profileStatus"><option value="existing">Yes, select existing player</option><option value="new">No, new player</option><option value="unsure">I'm not sure</option></select></label>
+<label class="full" id="existingWrap">Find an existing player<select class="field" id="existing" name="playerId"><option value="">Choose player</option></select><span class="hint">If you don't find the player, switch to "No, new player" above.</span></label>
+<label>Player name *<input class="field" id="playerName" name="playerName" maxlength="100" required placeholder="Full name"></label>
+<label>High school *<input class="field" id="school" name="school" maxlength="120" required placeholder="School name"></label>
+<label>Graduation year (optional)<input class="field" id="year" name="year" type="number" min="2020" max="2050" placeholder="2028"></label>
+<label>College, camp, or organization<input class="field" name="college" maxlength="120" placeholder="Example: Auburn University"></label>
+<label class="full">Tell us what happened *<textarea class="field" name="summary" rows="4" minlength="10" maxlength="1000" required placeholder="Provide the details of this visit, commitment, offer, or announcement."></textarea></label>
+<label class="full">Public announcement link (optional)<input class="field" name="source" type="url" maxlength="600" placeholder="https://..."></label>
+<label class="full">Attach up to 3 photos (optional)<input class="field" id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple><span class="hint">Photos will remain private until approved. JPEG, PNG or WebP, up to 8 MB each before resizing.</span><span class="preview" id="photoPreview"></span></label>
+<label class="full check"><input type="checkbox" name="photoRights" id="photoRights"><span><strong>Photo permission:</strong> If attaching photos, I confirm I own them or have the copyright owner's permission to authorize AL Recruiting to display them publicly, including social media previews. Credit alone does not provide permission.</span></label>
+<label class="full check"><input type="checkbox" name="confirmPublic" required><span>I confirm the information is public, appropriate to share, and contains no private contact information.</span></label>
+<label class="honey">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<div class="full" id="turnstile"></div>
+<div class="full"><button class="btn" id="submitButton" type="submit" disabled>Submit Recruiting News</button><p id="status" role="status" class="hint">Checking submission availability…</p></div>
+</div></form>
+<section id="thanks" class="thanks" role="status" tabindex="-1" hidden><div class="circle">✓</div><h2>Thank you for your news tip!</h2><p>Your recruiting news has been submitted for review. It will not appear publicly until approved by AL Recruiting.</p><button id="another" class="btn" type="button">+ Submit Another Update</button></section>
+</div></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const slug=s=>String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+let players=[],challenge="",turnstileToken="";
+function syncPlayer(){
+ const mode=$("profileStatus").value,has=mode==="existing";$("existingWrap").hidden=!has;
+ const player=players.find(p=>[slug(p.name),slug(p.school),String(p.year)].join("-")===$("existing").value);
+ for(const id of ["playerName","school","year"]){$(id).readOnly=!!(has&&player)}
+ if(has&&player){$("playerName").value=player.name;$("school").value=player.school;$("year").value=player.year}
+}
+$("profileStatus").addEventListener("change",()=>{$("existing").value="";for(const id of ["playerName","school","year"]){$(id).value="";$(id).readOnly=false}syncPlayer()});
+$("existing").addEventListener("change",()=>{for(const id of ["playerName","school","year"])$(id).value="";syncPlayer()});
+async function init(){
+ try{
+  const p=await fetch("https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/data/prospects.json",{cache:"no-store"});
+  if(p.ok){const rows=await p.json();players=Array.isArray(rows)?rows:[];players.forEach(p=>{const o=document.createElement("option");o.value=[slug(p.name),slug(p.school),String(p.year)].join("-");o.textContent=p.name+" — "+p.school+" ("+p.year+")";$("existing").append(o)})}
+ }catch(e){console.warn("Unable to load existing players",e)}
+ if(!players.length){$("profileStatus").value="new";$("profileStatus").querySelector('option[value="existing"]').disabled=true}
+ syncPlayer();await challengeLoad();
+}
+async function challengeLoad(){
+ try{
+  const r=await fetch("/api/submission-challenge",{cache:"no-store"}),data=await r.json();
+  if(!r.ok||!data.available)throw Error("Unavailable");
+  challenge=data.challenge;$("submitButton").disabled=false;$("status").textContent="We review each news tip before publication.";
+  if(data.turnstileSiteKey&&!document.getElementById("turnstileScript")){
+   const script=document.createElement("script");script.id="turnstileScript";script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;
+   script.onload=()=>{if(window.turnstile)window.turnstile.render("#turnstile",{sitekey:data.turnstileSiteKey,callback:t=>turnstileToken=t,"expired-callback":()=>turnstileToken=""})};
+   document.head.append(script);
+  }
+ }catch(e){$("submitButton").disabled=true;$("status").textContent="News submissions are currently unavailable."}
+}
+async function encode(file){
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024)throw Error("Please select JPEG, PNG or WebP images smaller than 8 MB.");
+ const img=await createImageBitmap(file),scale=Math.min(1,900/Math.max(img.width,img.height));
+ const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+ const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);img.close?.();
+ let out=c.toDataURL("image/jpeg",.72);if(out.length>1050000)out=c.toDataURL("image/jpeg",.5);if(out.length>1050000)throw Error("A photo is too large after resizing. Try another image.");
+ return out;
+}
+$("photos").addEventListener("change",()=>{const el=$("photoPreview");el.replaceChildren();const files=[...$("photos").files];if(files.length>3){$("status").className="error";$("status").textContent="Select no more than 3 photos."}
+ files.slice(0,3).forEach(f=>{if(f.type.startsWith("image/")){const img=document.createElement("img");img.src=URL.createObjectURL(f);img.onload=()=>URL.revokeObjectURL(img.src);img.alt="Selected photo preview";el.append(img)}})});
+$("tipForm").addEventListener("submit",async e=>{
+ e.preventDefault();const form=e.currentTarget,button=$("submitButton"),status=$("status");
+ button.disabled=true;status.className="hint";status.textContent="Submitting news for review…";
+ try{
+  const values=Object.fromEntries(new FormData(form)),files=[...$("photos").files];
+  if(values.profileStatus==="existing"&&!values.playerId)throw Error("Select an existing player or choose New Player.");
+  if(files.length>3)throw Error("Select up to 3 photos.");
+  if(files.length&&!values.photoRights)throw Error("Confirm that you have permission to publish the photos.");
+  if(!challenge)throw Error("Refresh the form and try again.");
+  const photos=[];for(const f of files)photos.push(await encode(f));
+  const payload={...values,photos,photoRights:!!values.photoRights,confirmPublic:!!values.confirmPublic,challenge,turnstileToken};
+  delete payload.profileStatus;delete payload.photos;
+  payload.photos=photos;
+  const resp=await fetch("/api/submit-news",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const data=await resp.json().catch(()=>({}));if(!resp.ok)throw Error(data.error||"Submission failed");
+  form.hidden=true;$("thanks").hidden=false;$("thanks").focus({preventScroll:true});$("thanks").scrollIntoView({block:"center",behavior:"smooth"});
+  challenge="";turnstileToken="";if(window.turnstile)window.turnstile.reset();await challengeLoad();
+ }catch(err){status.className="error";status.textContent=err.message;button.disabled=false;if(/expired|quickly/i.test(err.message))await challengeLoad()}
+});
+$("another").addEventListener("click",()=>{$("thanks").hidden=true;$("tipForm").hidden=false;$("tipForm").reset();$("photoPreview").replaceChildren();$("submitButton").disabled=false;syncPlayer();challengeLoad();$("tipForm").scrollIntoView({behavior:"smooth",block:"start"})});
+init();
+</script></body></html>
