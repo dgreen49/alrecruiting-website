@@ -8,6 +8,8 @@ function hudlEmbedLink(value){
   const u=new URL(value);
   if(u.protocol!=="https:"||!["hudl.com","www.hudl.com"].includes(u.hostname.toLowerCase())||u.username||u.password)return "";
   const path=decodeURIComponent(u.pathname);
+  let direct=/^\/embed\/video\/([0-9]+)\/([0-9]+)\/([a-zA-Z0-9_-]{8,70})\/?$/.exec(path);
+  if(direct)return "https://www.hudl.com/embed/video/"+direct[1]+"/"+direct[2]+"/"+direct[3];
   let m=/^\/video\/([a-zA-Z0-9_-]{8,70})\/?$/.exec(path);
   if(m)return "https://www.hudl.com/embed/video/"+m[1];
   m=/^\/video\/\d+\/(\d+)\/([a-zA-Z0-9_-]{8,70})\/?$/.exec(path);
