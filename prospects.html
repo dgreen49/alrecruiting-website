@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Search Alabama high school football prospects by player, high school, position, graduating class and college offers."><title>Alabama Football Prospects | AL Recruiting</title>
+<style>
+:root{--red:#e11d2e;--ink:#171922;--line:#e0e3e9;--muted:#636b79}*{box-sizing:border-box}body{margin:0;background:#f4f5f8;color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:inherit}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f86074;outline-offset:2px}header{background:#111217;color:white}header .inner{max-width:1160px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;margin:auto;flex-wrap:wrap}header a{text-decoration:none;font-weight:800}.brand{font-size:23px;font-style:italic;letter-spacing:-.5px}.brand b{background:var(--red);padding:3px 10px;border-radius:7px}.nav{display:flex;align-items:center;gap:16px;font-size:13px}.nav a:hover{text-decoration:underline}.hero{background:linear-gradient(115deg,#101117,#651726);color:white}.hero .inner{max-width:1160px;margin:auto;padding:44px 22px 58px}.eyebrow{text-transform:uppercase;color:#ff9aa7;letter-spacing:2px;font-weight:900;font-size:11px}.hero h1{font-size:clamp(31px,5vw,54px);line-height:1.1;margin:12px 0}.hero p{color:#e7dce1;max-width:700px}.wrap{max-width:1160px;margin:auto;padding:0 22px}.filterbox{background:white;border-radius:13px;border:1px solid var(--line);padding:20px;margin-top:-29px;position:relative;box-shadow:0 6px 24px #11121711}.filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(130px,1fr) minmax(130px,1fr);gap:12px}.field{padding:12px;border:1px solid #c7ccd6;border-radius:8px;width:100%;background:white;color:var(--ink);font:inherit}.summary{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;color:var(--muted);margin:18px 0}.clear{background:white;border:1px solid #c7ccd6;border-radius:7px;padding:9px 14px;cursor:pointer;color:var(--ink);font:700 13px system-ui,sans-serif}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding-bottom:35px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:20px;min-width:0}.card-top{display:flex;gap:14px;align-items:flex-start}.portrait{width:72px;height:78px;object-fit:cover;border-radius:8px;background:#eceef3;flex-shrink:0}.initial{width:72px;height:78px;display:grid;place-items:center;background:#eee4e8;color:#95243a;border-radius:8px;font-weight:900;font-size:22px;flex-shrink:0}.name{font-size:20px;font-weight:900;line-height:1.25;color:#15161c;text-decoration:none;overflow-wrap:anywhere}.name:hover{text-decoration:underline}.school{font-size:13px;color:var(--muted);margin:7px 0 0;overflow-wrap:anywhere}.badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.tag{padding:5px 10px;background:#f3f4f7;border-radius:20px;font-size:12px;font-weight:800}.tag.offer{background:#fff0f2;color:#9b1c30}.measurements{color:#5f6674;font-size:12px;margin-top:12px;overflow-wrap:anywhere}.links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line);margin-top:16px;padding-top:13px}.profile{font-weight:900;color:#b51b2d;text-decoration:none;font-size:13px}.external{font-size:12px;font-weight:800;color:#394150;text-decoration:none}.profile:hover,.external:hover{text-decoration:underline}.empty{text-align:center;background:white;border:1px solid var(--line);border-radius:13px;padding:40px 24px;margin:10px 0 40px}.empty h2{font-size:22px}.cta{display:inline-block;padding:11px 15px;border-radius:8px;background:var(--red);color:white;font-weight:800;text-decoration:none;margin-top:8px}footer{background:#111217;color:#d3d4d9;padding:27px;text-align:center;font-size:13px}@media(max-width:700px){.cards{grid-template-columns:1fr}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters input{grid-column:1/-1}.card{padding:17px}.hero .inner{padding:36px 20px 57px}header .inner{padding:16px 20px}.wrap{padding:0 16px}}@media(max-width:390px){.filters{grid-template-columns:1fr}.filters input{grid-column:auto}.portrait,.initial{width:58px;height:65px}.name{font-size:17px}}
+</style></head>
+<body><header><div class="inner"><a class="brand" href="/"><b>AL</b> RECRUITING</a><nav class="nav" aria-label="Site navigation"><a href="/">Home</a><a href="/#news">News</a><a href="/#submit">Submit Prospect</a></nav></div></header>
+<section class="hero"><div class="inner"><div class="eyebrow">Alabama high school football recruiting</div><h1>Alabama Prospect Directory</h1><p>Find Alabama's high school football prospects by name, school, class, position, or college offers. Select a player to see the complete recruiting profile.</p></div></section>
+<main class="wrap"><section class="filterbox" aria-label="Search and filter prospects"><div class="filters"><input class="field" type="search" id="query" placeholder="Search player, school, or college..." aria-label="Search player, high school or college" autocomplete="off"><select class="field" id="classFilter" aria-label="Filter by graduation class"><option value="">All classes</option></select><select class="field" id="positionFilter" aria-label="Filter by position"><option value="">All positions</option></select></div></section>
+<div class="summary"><p id="resultCount" role="status" aria-live="polite">Loading Alabama prospects…</p><button class="clear" id="clearFilters" type="button">Clear filters</button></div>
+<section id="prospectCards" class="cards" aria-label="Alabama prospects"></section>
+<div id="empty" class="empty" hidden><h2>No matching prospects</h2><p>Try a different search term, class, or position.</p><a class="cta" href="/#submit">Submit a Prospect</a></div></main>
+<footer>AL Recruiting · Alabama Football · Every Class. Every Level.</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const slug=v=>String(v??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const profileUrl=p=>"/players/"+[slug(p.name),slug(p.school),String(p.year||"")].join("-");
+const str=v=>typeof v==="string"?v:"";
+const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!=null)n.textContent=String(value);return n};
+let prospects=[];
+function linkIfSafe(url){try{const u=new URL(url);return u.protocol==="https:"&&["x.com","www.x.com","twitter.com","www.twitter.com"].includes(u.hostname)?u.href:""}catch{return ""}}
+function render(){
+ const term=$("query").value.trim().toLowerCase(),year=$("classFilter").value,pos=$("positionFilter").value;
+ const results=prospects.filter(p=>(!year||String(p.year)===year)&&(!pos||str(p.position).toUpperCase()===pos)&&(!term||[p.name,p.school,p.year,p.position,p.commitment,...(Array.isArray(p.offers)?p.offers:[])].join(" ").toLowerCase().includes(term)));
+ results.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+ $("resultCount").textContent=results.length+" of "+prospects.length+" prospects";
+ const root=$("prospectCards");root.replaceChildren();
+ $("empty").hidden=results.length>0;root.hidden=results.length===0;
+ for(const p of results){
+  const card=el("article","card"),top=el("div","card-top");
+  const photo=typeof p.photo==="string"&&/^https:\/\/raw\.githubusercontent\.com\/dgreen49\/alrecruiting-website\/main\/media\/players\/[a-f0-9-]+\.jpg$/.test(p.photo)?p.photo:"";
+  if(photo){const img=document.createElement("img");img.className="portrait";img.src=photo;img.alt="Photo of "+p.name;img.loading="lazy";top.append(img)}
+  else{top.append(el("div","initial",str(p.name).split(/\s+/).map(v=>v[0]||"").slice(0,2).join("").toUpperCase()))}
+  const identity=el("div");identity.style.minWidth="0";const name=el("a","name",p.name);name.href=profileUrl(p);
+  identity.append(name,el("p","school",p.school));top.append(identity);card.append(top);
+  const badges=el("div","badges");badges.append(el("span","tag","Class of "+p.year),el("span","tag",p.position));
+  const count=Array.isArray(p.offers)?p.offers.length:0;
+  badges.append(el("span","tag offer",count+" college offer"+(count===1?"":"s")));
+  if(p.commitment)badges.append(el("span","tag","Committed: "+p.commitment));card.append(badges);
+  const attrs=[];if(p.height)attrs.push("HT "+p.height);if(p.weight)attrs.push("WT "+p.weight+" lbs");
+  const dash=Number(p.fortyTime);if(Number.isFinite(dash)&&dash>=3&&dash<10&&["hand","laser"].includes(p.fortyTiming))attrs.push("40-yard "+dash.toFixed(2)+"s ("+p.fortyTiming+")");
+  if(attrs.length)card.append(el("p","measurements",attrs.join(" · ")));
+  const links=el("div","links"),open=el("a","profile","View full profile ↗");open.href=profileUrl(p);links.append(open);
+  const x=linkIfSafe(p.source);if(x){const xlink=el("a","external","View on X ↗");xlink.href=x;xlink.target="_blank";xlink.rel="noopener noreferrer";links.append(xlink)}
+  card.append(links);root.append(card);
+ }
+}
+async function load(){
+ try{const r=await fetch("/api/public-data?kind=prospects",{cache:"no-store"});if(!r.ok)throw Error("Prospect data temporarily unavailable");const data=await r.json();if(!Array.isArray(data.items))throw Error("Invalid prospect data");
+ prospects=data.items.filter(p=>p&&str(p.name)&&str(p.school)&&p.year&&p.position);
+ const years=[...new Set(prospects.map(p=>String(p.year)))].sort(),positions=[...new Set(prospects.map(p=>str(p.position).toUpperCase()))].sort();
+ for(const year of years){const o=document.createElement("option");o.value=year;o.textContent="Class of "+year;$("classFilter").append(o)}
+ for(const pos of positions){const o=document.createElement("option");o.value=pos;o.textContent=pos;$("positionFilter").append(o)}
+ const params=new URLSearchParams(location.search),q=params.get("q");if(q)$("query").value=q;
+ const clazz=params.get("class");if(clazz&&years.includes(clazz))$("classFilter").value=clazz;
+ const position=params.get("position");if(position&&positions.includes(position))$("positionFilter").value=position;
+ render();
+ }catch(e){$("resultCount").textContent="Unable to load prospects. Please reload this page.";$("empty").hidden=false;$("empty").querySelector("h2").textContent="Prospects temporarily unavailable"}
+}
+["query","classFilter","positionFilter"].forEach(id=>$(id).addEventListener("input",render));
+$("clearFilters").addEventListener("click",()=>{$("query").value="";$("classFilter").value="";$("positionFilter").value="";history.replaceState(null,"","/prospects.html");render();$("query").focus()});
+load();
+</script></body></html>
