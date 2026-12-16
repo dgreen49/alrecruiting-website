@@ -101,5 +101,23 @@
     "fortyTiming": "laser",
     "highlights": "",
     "photo": "https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/players/4f61eecf-411c-4f9b-9d20-a73caef4485c.jpg"
+  },
+  {
+    "name": "Jamar Smith",
+    "school": "Hillcrest High School (Tuscaloosa)",
+    "year": 2030,
+    "position": "DL",
+    "offers": [
+      "Alabama",
+      "Mississippi State"
+    ],
+    "commitment": "",
+    "source": "https://x.com/Bigjay1256",
+    "height": "",
+    "weight": "",
+    "fortyTime": "5.10",
+    "fortyTiming": "hand",
+    "highlights": "",
+    "photo": "https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/players/d85ac7c3-0acc-4f11-9ae8-571d53c89152.jpg"
   }
 ]
