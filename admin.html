@@ -37,7 +37,7 @@
 <label>Weight (lbs)<input class="field" id="weight" type="number" min="70" max="450" placeholder="185"></label>
 <label>40-yard dash (seconds)<input class="field" id="fortyTime" type="number" min="3" max="9.99" step="0.01" placeholder="4.52"></label>
 <label>40-yard dash timing method<select class="field" id="fortyTiming"><option value="">Not provided</option><option value="laser">Laser timed</option><option value="hand">Hand timed</option></select></label>
-<label class="full">Highlight video URL<input class="field" id="highlights" type="url" maxlength="600" placeholder="https://www.hudl.com/..."></label>
+<label class="full">Highlight video URL or Hudl embed code<input class="field" id="highlights" type="text" maxlength="1000" placeholder="Paste the Hudl highlight URL or full iframe embed code"><span class="tip">If you copy the entire Hudl Embed code, the website automatically extracts the video URL. A Hudl player profile link will open on Hudl rather than play inline.</span></label>
 <label class="full">Player photo (optional)<input class="field" id="adminPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"><span class="tip">Maximum 1.2 MB after automatic resizing. Only upload a photo that you own or have permission to publish.</span></label>
 <label class="full"><input type="checkbox" id="adminPhotoRights"> I own this photo or have copyright owner's permission to publish it on AL Recruiting. Required for new photo uploads.</label>
 <div class="full" id="currentPhoto"></div>
@@ -92,7 +92,7 @@ async function publish(next){
  catch(e){message(e.message,"error")}finally{busy=false;$("saveButton").disabled=false}
 }
 $("recordForm").addEventListener("submit",async event=>{event.preventDefault();let item;
- if(kind==="prospects"){item={name:$("playerName").value.trim(),school:$("school").value.trim(),year:Number($("gradYear").value),position:$("position").value,offers:[...new Set($("offers").value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean))],commitment:$("commitment").value.trim(),source:$("source").value.trim(),height:$("height").value.trim(),weight:$("weight").value?Number($("weight").value):"",highlights:$("highlights").value.trim(),fortyTime:$("fortyTime").value.trim(),fortyTiming:$("fortyTiming").value,photo:editing>=0?(records[editing].photo||""):""}}
+ if(kind==="prospects"){item={name:$("playerName").value.trim(),school:$("school").value.trim(),year:Number($("gradYear").value),position:$("position").value,offers:[...new Set($("offers").value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean))],commitment:$("commitment").value.trim(),source:$("source").value.trim(),height:$("height").value.trim(),weight:$("weight").value?Number($("weight").value):"",highlights:normalizeHighlightInput($("highlights").value),fortyTime:$("fortyTime").value.trim(),fortyTiming:$("fortyTiming").value,photo:editing>=0?(records[editing].photo||""):""}}
  else{item={title:$("headline").value.trim(),date:$("pubDate").value,summary:$("summary").value.trim(),url:$("articleUrl").value.trim()}}
  try{
  if(kind==="prospects"&&Boolean(item.fortyTime)!==Boolean(item.fortyTiming))throw Error("Enter both the 40-yard dash time and its timing method, or leave both blank.");
@@ -117,6 +117,13 @@ $("cancelButton").addEventListener("click",closeForm);
 $("signout").addEventListener("click",async()=>{try{await req("/api/logout",{method:"POST"});location.href="/admin.html"}catch(e){message(e.message,"error")}});
 
 
+function normalizeHighlightInput(input){
+ const text=String(input||"").trim();if(!text)return "";
+ const src=/<iframe\b[^>]*\bsrc\s*=\s*(['"])(https:\/\/[^'"]+)\1/i.exec(text);
+ if(!src)return text;
+ try{const url=new URL(src[2]);if(["www.hudl.com","hudl.com"].includes(url.hostname.toLowerCase())&&url.protocol==="https:"&&/^\/embed\/video\/(?:\d+\/){2}[a-zA-Z0-9_-]{8,70}\/?$/.test(url.pathname))return url.href;}catch{}
+ throw Error("Invalid Hudl embed code. Copy the video URL from the src attribute.");
+}
 async function encodeAdminPhoto(file){
  if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Choose a JPEG, PNG or WebP file.");
  if(file.size>8*1024*1024)throw Error("Choose a photo smaller than 8 MB.");
