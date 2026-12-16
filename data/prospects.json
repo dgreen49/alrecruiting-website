@@ -168,5 +168,37 @@
     "fortyTiming": "",
     "highlights": "https://www.hudl.com/video/3/17840239/6b0b96bc1307beb11cd7015e",
     "photo": "https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/players/e2a6bbd1-74c4-4b4f-8bb1-3b0e25a9f77a.webp"
+  },
+  {
+    "name": "Mike Bass",
+    "school": "Central High School (Phenix City)",
+    "year": 2027,
+    "position": "WR",
+    "offers": [
+      "Alabama",
+      "Alabama A&M",
+      "Alabama State",
+      "Arkansas",
+      "Arkansas State",
+      "Auburn",
+      "Delaware State",
+      "Georgia State",
+      "Jacksonville State",
+      "Kentucky",
+      "South Alabama",
+      "South Florida",
+      "Troy",
+      "Tulane",
+      "UT Martin",
+      "Wake Forest"
+    ],
+    "commitment": "University of Alabama",
+    "source": "https://x.com/MikeBass2027",
+    "height": "6'2\"",
+    "weight": 180,
+    "fortyTime": "",
+    "fortyTiming": "",
+    "highlights": "https://www.hudl.com/video/3/20844454/6a88a14abe14a53dc194bba1",
+    "photo": ""
   }
 ]
