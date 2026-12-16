@@ -70,5 +70,36 @@
     "fortyTiming": "",
     "highlights": "https://www.hudl.com/profile/26705743",
     "photo": ""
+  },
+  {
+    "name": "Malaki Elliott",
+    "school": "Buckhorn High School",
+    "year": 2027,
+    "position": "TE",
+    "offers": [
+      "Arizona Christian University",
+      "Bethel College",
+      "Mt. Mercy University",
+      "Capitol University",
+      "Culver-Stockton",
+      "Brevard College",
+      "North Dakota State College of Science",
+      "Lawrence University",
+      "University of La Verne",
+      "Madonna University",
+      "Ottawa University",
+      "Crown College",
+      "Eureka College",
+      "Huntingdon College",
+      "Hendrix College"
+    ],
+    "commitment": "",
+    "source": "https://x.com/malakielliott",
+    "height": "",
+    "weight": "",
+    "fortyTime": "4.92",
+    "fortyTiming": "laser",
+    "highlights": "",
+    "photo": "https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/players/4f61eecf-411c-4f9b-9d20-a73caef4485c.jpg"
   }
 ]
