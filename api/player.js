@@ -12,8 +12,8 @@ function hudlEmbedLink(value){
   if(direct)return "https://www.hudl.com/embed/video/"+direct[1]+"/"+direct[2]+"/"+direct[3];
   let m=/^\/video\/([a-zA-Z0-9_-]{8,70})\/?$/.exec(path);
   if(m)return "https://www.hudl.com/embed/video/"+m[1];
-  m=/^\/video\/\d+\/(\d+)\/([a-zA-Z0-9_-]{8,70})\/?$/.exec(path);
-  if(m)return "https://www.hudl.com/embed/athlete/"+m[1]+"/highlights/"+m[2];
+  m=/^\/video\/(\d+)\/(\d+)\/([a-zA-Z0-9_-]{8,70})\/?$/.exec(path);
+  if(m)return "https://www.hudl.com/embed/video/"+m[1]+"/"+m[2]+"/"+m[3];
   m=/^\/athlete\/(\d+)\/highlights\/([a-zA-Z0-9_-]{8,70})\/?$/.exec(path);
   if(m)return "https://www.hudl.com/embed/athlete/"+m[1]+"/highlights/"+m[2];
   m=/^\/embed\/(video\/[a-zA-Z0-9_-]{8,70}|athlete\/\d+\/highlights\/[a-zA-Z0-9_-]{8,70})\/?$/.exec(path);
