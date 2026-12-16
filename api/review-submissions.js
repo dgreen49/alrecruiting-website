@@ -12,9 +12,11 @@ module.exports=async(req,res)=>{
  const load=async pathname=>{const r=await get(pathname,{access:"private",useCache:false});if(!r||r.statusCode!==200)throw Error("Submission unavailable");return await new Response(r.stream).json()};
  try{
  if(req.method==="GET"){
+ const approved=req.query.view==="approved";
+ const prefix=approved?"submissions/approved/":"submissions/pending/";
  let cursor,items=[],pages=0;
- do{const response=await list({prefix:"submissions/pending/",limit:100,cursor});for(const item of response.blobs){if(!/^submissions\/pending\/[a-f0-9-]{36}\.json$/.test(item.pathname))continue;try{items.push(await load(item.pathname))}catch(e){console.error("Unreadable pending item",e?.message)}}cursor=response.hasMore?response.cursor:undefined;pages++}while(cursor&&pages<5);
- items.sort((a,b)=>String(b.submittedAt).localeCompare(String(a.submittedAt)));
+ do{const response=await list({prefix,limit:100,cursor});for(const item of response.blobs){if(!/^submissions\/(?:pending|approved)\/[a-f0-9-]{36}\.json$/.test(item.pathname)||!item.pathname.startsWith(prefix))continue;try{items.push(await load(item.pathname))}catch(e){console.error("Unreadable pending item",e?.message)}}cursor=response.hasMore?response.cursor:undefined;pages++}while(cursor&&pages<5);
+ items.sort((a,b)=>String(b.approvedAt||b.submittedAt).localeCompare(String(a.approvedAt||a.submittedAt)));
  return reply(res,200,{items,hasMore:!!cursor});
  }
  const b=req.body||{},id=safe(b.id,40),action=safe(b.action,20);
@@ -69,7 +71,13 @@ module.exports=async(req,res)=>{
  const updated=Buffer.from(JSON.stringify([...players,entry],null,2)+"\n").toString("base64");
  const write=await fetch("https://api.github.com/repos/dgreen49/alrecruiting-website/contents/"+path,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({message:"Approve public prospect submission: "+name,content:updated,sha:file.sha,branch:"main"}),signal:AbortSignal.timeout(12000)});
  if(!write.ok)return reply(res,write.status===409?409:502,{error:"GitHub publication failed; submission remains in the queue."});
- try{if(item.photoExt)await del("submissions/photos/"+id+"."+item.photoExt).catch(()=>{});await del(pathname)}catch(e){console.error("Approved but cleanup failed",e?.message);return reply(res,200,{ok:true,action:"approved",warning:"Published, but pending item cleanup needs attention."})}
+ // Preserve the complete original submission and its private comments for the administrator.
+ // Never publish free-text notes to the public profile without separate editorial review.
+ try{
+  const archive={...item,approvedAt:new Date().toISOString(),approvedBy:auth.user.login,publishedProfile:{name,school,year},status:"approved"};
+  await put("submissions/approved/"+id+".json",JSON.stringify(archive),{access:"private",contentType:"application/json",addRandomSuffix:false,allowOverwrite:true});
+ }catch(e){console.error("Approved submission archive error",e?.message);return reply(res,200,{ok:true,action:"approved",warning:"Player published, but comments could not be archived. The pending submission was kept. Contact the administrator before rejecting or deleting it."})}
+ try{if(item.photoExt)await del("submissions/photos/"+id+"."+item.photoExt).catch(()=>{});await del(pathname)}catch(e){console.error("Approved but cleanup failed",e?.message);return reply(res,200,{ok:true,action:"approved",warning:"Published and archived, but pending item cleanup needs attention."})}
  return reply(res,200,{ok:true,action:"approved"});
  }catch(e){console.error("Submission review error",e?.message);return reply(res,503,{error:"Unable to complete the review request"})}
 };
