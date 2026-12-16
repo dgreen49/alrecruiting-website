@@ -140,7 +140,9 @@
     "school": "Benjamin Russell High School",
     "year": 2027,
     "position": "LB",
-    "offers": [],
+    "offers": [
+      "UAB"
+    ],
     "commitment": "UAB",
     "source": "https://x.com/BristonHardy",
     "height": "6'1\"",
