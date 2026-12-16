@@ -20,6 +20,8 @@
 <div class="bar"><div><h2>Pending prospect submissions</h2><p class="muted">Submissions remain private until you explicitly approve them.</p></div><button type="button" class="btn outline" id="refreshQueue">Refresh queue</button></div>
 <p id="queueStatus" class="tip">Loading review queue…</p>
 <div id="reviewCards"></div>
+<div class="bar" style="margin:18px 0 10px"><div><h3>Approved submission archive</h3><p class="muted">Full submissions and comments approved after this update are retained privately. They are not published automatically.</p></div><button type="button" class="btn outline" id="loadApprovedArchive">View approved comments</button></div>
+<p id="approvedArchiveStatus" class="tip" role="status"></p><div id="approvedArchiveCards"></div>
 </section>
 <section id="listPanel" class="panel"><div class="bar"><h2 id="listingTitle">Prospects</h2><button class="btn" id="newButton">+ Add prospect</button></div><input class="field" id="filter" type="search" placeholder="Filter records..." aria-label="Filter saved records"><div class="tablewrap"><table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div><p class="tip" id="count"></p></section>
 <section id="formPanel" class="panel hidden"><h2 id="formTitle">Add record</h2><p class="tip">Only enter information with a credible, publicly accessible verification link. Saving immediately publishes it.</p><form id="recordForm">
@@ -138,6 +140,27 @@ async function loadQueue(){
  }catch(e){$("queueStatus").textContent="Unable to load queue: "+e.message;message(e.message,"error")}
  finally{queueBusy=false;$("refreshQueue").disabled=false}
 }
+async function loadApprovedArchive(){
+ const button=$("loadApprovedArchive"),status=$("approvedArchiveStatus"),root=$("approvedArchiveCards");
+ button.disabled=true;status.textContent="Loading private approved submissions…";
+ try{
+  const data=await req("/api/review-submissions?view=approved");
+  root.replaceChildren();const items=data.items||[];
+  status.textContent=items.length+" approved submissions archived"+(data.hasMore?" (additional records exist)":"");
+  if(!items.length){root.append(node("p","No archived comments yet. Only approvals after this update are retained."));return;}
+  for(const item of items){
+   const card=document.createElement("article");card.className="queue-card";
+   card.append(node("h3",item.name||"Unnamed player"));
+   const metadata=node("p",(item.school||"")+" · Class of "+(item.year||"")+" · Approved "+(item.approvedAt?new Date(item.approvedAt).toLocaleString():""));metadata.className="tip";card.append(metadata);
+   const comments=node("p",item.notes||"No comments supplied with this submission.");comments.className="queue-notes";comments.style.whiteSpace="pre-wrap";card.append(node("strong","Original submission comments"),comments);
+   const copy=node("button","Copy comments");copy.type="button";copy.className="btn outline";copy.addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(item.notes||"");copy.textContent="Comments copied"}catch{message("Unable to copy comments","error")}
+   });card.append(copy);root.append(card);
+  }
+ }catch(e){status.textContent="Unable to load approved submissions: "+e.message;message(e.message,"error")}
+ finally{button.disabled=false}
+}
+$("loadApprovedArchive").addEventListener("click",loadApprovedArchive);
 function detail(label,value,container){
  const box=document.createElement("div");box.append(node("strong",label),node("span",value||"—"));container.append(box);
 }
