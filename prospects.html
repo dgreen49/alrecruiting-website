@@ -22,8 +22,9 @@ function linkIfSafe(url){try{const u=new URL(url);return u.protocol==="https:"&&
 function render(){
  const term=$("query").value.trim().toLowerCase(),year=$("classFilter").value,pos=$("positionFilter").value;
  const results=prospects.filter(p=>(!year||String(p.year)===year)&&(!pos||str(p.position).toUpperCase()===pos)&&(!term||[p.name,p.school,p.year,p.position,p.commitment,...(Array.isArray(p.offers)?p.offers:[])].join(" ").toLowerCase().includes(term)));
- results.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
- $("resultCount").textContent=results.length+" of "+prospects.length+" prospects";
+ const lastName=v=>{const words=str(v).trim().split(/\s+/);return words.length?words[words.length-1].toLocaleLowerCase():""};
+ results.sort((a,b)=>lastName(a.name).localeCompare(lastName(b.name))||str(a.name).localeCompare(str(b.name)));
+ $("resultCount").textContent=results.length+" of "+prospects.length+" prospects · Sorted by last name (A–Z)";
  const root=$("prospectCards");root.replaceChildren();
  $("empty").hidden=results.length>0;root.hidden=results.length===0;
  for(const p of results){
