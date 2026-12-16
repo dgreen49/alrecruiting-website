@@ -97,7 +97,7 @@ function populate(){
  filtered.forEach(p=>{const row=document.createElement("tr");row.append(playerCell(p,true));[p.school,p.year,p.position,Array.isArray(p.offers)?p.offers.join(", "):"",p.commitment].forEach(x=>row.append(td(x)));body.append(row);});
  $("prospectTable").hidden=filtered.length===0;$("emptyProspects").hidden=filtered.length>0;
  const offers=[];prospects.forEach(p=>(Array.isArray(p.offers)?p.offers:[]).forEach(o=>offers.push({p,o})));
- const ob=$("offerRows");ob.replaceChildren();offers.forEach(({p,o})=>{const row=document.createElement("tr");row.append(playerCell(p));[p.school,p.year,o].forEach(v=>row.append(td(v)));row.append(sourceLink(p.source));ob.append(row);});
+ const ob=$("offerRows");ob.replaceChildren();offers.slice().reverse().slice(0,10).forEach(({p,o})=>{const row=document.createElement("tr");row.append(playerCell(p));[p.school,p.year,o].forEach(v=>row.append(td(v)));row.append(sourceLink(p.source));ob.append(row);});
  $("offersTable").hidden=offers.length===0;$("emptyOffers").hidden=offers.length>0;
  const commitments=prospects.filter(p=>clean(p.commitment));const cb=$("commitRows");cb.replaceChildren();
  commitments.forEach(p=>{const row=document.createElement("tr");row.append(playerCell(p));[p.school,p.year,p.commitment].forEach(v=>row.append(td(v)));row.append(sourceLink(p.source));cb.append(row);});
