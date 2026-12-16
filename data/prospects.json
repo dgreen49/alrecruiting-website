@@ -157,7 +157,9 @@
     "school": "Hoover High School",
     "year": 2027,
     "position": "DL",
-    "offers": [],
+    "offers": [
+      "Tennessee State"
+    ],
     "commitment": "Tennessee State University",
     "source": "https://x.com/ChristianH_50",
     "height": "6'2\"",
