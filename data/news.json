@@ -78,5 +78,40 @@
     ],
     "photoCredit": "UAB logo via Wikimedia Commons",
     "publishedAt": "2026-12-16T16:30:00Z"
+  },
+  {
+    "id": "d8c944fa-53f2-4cee-9d79-82de638c1001",
+    "type": "commitment",
+    "date": "2026-12-16",
+    "playerName": "Christian Harris",
+    "school": "Hoover High School",
+    "college": "Tennessee State University",
+    "year": 2027,
+    "playerId": "christian-harris-hoover-high-school-2027",
+    "title": "Hoover 2027 Defensive Lineman Christian Harris Commits to Tennessee State",
+    "summary": "Christian Harris, a 2027 defensive lineman from Hoover High School, has committed to Tennessee State University. The 6-foot-2, 260-pound prospect is headed to the Tigers.",
+    "body": [
+      "Tennessee State University has picked up a commitment from Christian Harris, a defensive lineman in the 2027 class at Hoover High School in Alabama. Harris announced his commitment to the Tigers, adding another Alabama high school prospect to Tennessee State's future recruiting class.",
+      "The 6-foot-2, 260-pound defender plays along the defensive front for Hoover. His commitment marks the next step in his football journey as he prepares to continue his career at the collegiate level.",
+      "Harris is listed on X as @ChristianH_50, and his Hudl highlights are available for viewers looking to see his film. AL Recruiting has also added Harris to its Alabama prospect directory with his school, position, measurements, commitment and highlight link.",
+      "Read more about Christian Harris and follow future updates on his AL Recruiting player profile, linked below."
+    ],
+    "source": "https://x.com/ChristianH_50",
+    "url": "https://x.com/ChristianH_50",
+    "sources": [
+      {
+        "label": "Christian Harris — X account",
+        "url": "https://x.com/ChristianH_50"
+      },
+      {
+        "label": "Christian Harris — Hudl highlights",
+        "url": "https://www.hudl.com/v/2UetCi"
+      }
+    ],
+    "images": [
+      "https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/players/e2a6bbd1-74c4-4b4f-8bb1-3b0e25a9f77a.webp"
+    ],
+    "photoCredit": "Christian Harris photo provided for publication with permission.",
+    "publishedAt": "2026-12-16T18:10:37.235Z"
   }
 ]
