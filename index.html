@@ -24,17 +24,19 @@ footer{margin-top:70px;background:#111217;color:#c5c5ce;padding:35px 0;font-size
 .player-measurements{color:#697181;font-size:11px;font-weight:700;line-height:1.6;margin-top:4px;white-space:normal;min-width:205px}.profile-link{display:inline-block}
 .player-x-link{display:block;width:max-content;max-width:100%;margin-top:4px;color:#b9192e;text-decoration:none;font-size:12px;font-weight:800}.player-x-link:hover{text-decoration:underline}
 .submission-thanks{text-align:center;padding:34px 15px}.submission-thanks[hidden]{display:none}.submission-thanks h3{font-size:clamp(24px,3vw,32px);margin:12px 0}.submission-thanks p{color:var(--muted);max-width:550px;margin:0 auto 25px}.thanks-icon{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;margin:0 auto;background:#e4f5ea;color:#167141;font-size:35px;font-weight:900}#addAnotherProspect{font-size:16px}
+.prospect-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.prospect-preview-card{min-width:0;border:1px solid var(--line);background:var(--white);border-radius:13px;padding:21px;box-shadow:0 3px 15px #10131b0b}.preview-name{display:block;font-size:19px;font-weight:900;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}.preview-name:hover,.preview-open:hover{text-decoration:underline}.preview-school{font-size:13px;color:var(--muted);margin:9px 0}.preview-stats{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.preview-stats span{font-size:12px;font-weight:800;background:#f3f4f8;border-radius:7px;padding:5px 9px}.preview-open{font-size:13px;font-weight:800;color:var(--red);text-decoration:none}@media(max-width:580px){.prospect-preview{grid-template-columns:1fr}.prospect-preview-card{padding:17px}}
 </style></head>
 <body>
 <header class="top"><div class="topin"><a class="brand" href="#top" aria-label="AL Recruiting home"><span class="brandmark">AL</span><span>RECRUITING</span></a>
-<nav aria-label="Main navigation"><a href="#prospects">Prospects</a><a href="#offers">Offers</a><a href="#commitments">Commitments</a><a href="#news">News</a><a href="/news-submit.html">Send News</a><a href="#submit" class="topcta">Submit a prospect</a></nav></div></header>
+<nav aria-label="Main navigation"><a href="/prospects.html">Prospects</a><a href="#offers">Offers</a><a href="#commitments">Commitments</a><a href="#news">News</a><a href="/news-submit.html">Send News</a><a href="#submit" class="topcta">Submit a prospect</a></nav></div></header>
 <main id="top">
-<section class="hero"><div class="heroin"><div class="eyebrow">The state. The talent. The future.</div><h1>Alabama's next<br><em>great players.</em></h1><p>Tracking Alabama high school football prospects, college offers, commitments, and recruiting news. All in one place.</p><div class="actions"><a class="btn btnprimary" href="#prospects">Explore prospects ↗</a><a class="btn btnlight" href="#submit">Send a recruiting update</a></div></div></section>
+<section class="hero"><div class="heroin"><div class="eyebrow">The state. The talent. The future.</div><h1>Alabama's next<br><em>great players.</em></h1><p>Tracking Alabama high school football prospects, college offers, commitments, and recruiting news. All in one place.</p><div class="actions"><a class="btn btnprimary" href="/prospects.html">Explore prospects ↗</a><a class="btn btnlight" href="#submit">Send a recruiting update</a></div></div></section>
 <div class="wrap">
 <div class="stats" aria-label="Verified recruiting database totals"><div class="stat"><strong id="totalPlayers">0</strong><small>Prospects</small></div><div class="stat"><strong id="totalOffers">0</strong><small>Offers</small></div><div class="stat"><strong id="totalCommits">0</strong><small>Commitments</small></div></div>
-<section class="area" id="prospects"><div class="titlebar"><div><span class="kicker">The database</span><h2>Find Alabama prospects.</h2><p class="subtle">Explore verified player profiles by name, school, graduating class, and position.</p></div><span class="small" id="resultCount" aria-live="polite"></span></div><div class="panel">
-<div class="filters"><input class="field" type="search" id="search" aria-label="Search players or schools" placeholder="Search player, high school, or college..."><select class="field" id="classFilter" aria-label="Graduating class"><option value="">All classes</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option></select><select class="field" id="positionFilter" aria-label="Position"><option value="">All positions</option><option value="QB">QB</option><option value="RB">RB</option><option value="WR">WR</option><option value="TE">TE</option><option value="OL">OL</option><option value="DL">DL</option><option value="LB">LB</option><option value="DB">DB</option><option value="ATH">ATH</option><option value="K">K</option><option value="P">P</option></select></div>
-<div class="tablewrap"><table id="prospectTable" hidden><thead><tr><th>Prospect</th><th>High school</th><th>Class</th><th>Position</th><th>Offers</th><th>Commitment</th></tr></thead><tbody id="prospectRows"></tbody></table></div><div id="emptyProspects" class="empty"><div class="symbol">🏈</div><h3>Verified prospect profiles are on the way.</h3><p>We're building the AL Recruiting database. Have a verified player update? Send it to our team.</p><a class="btn btnprimary" href="#submit">Submit an update</a></div></div></section>
+<section class="area" id="prospects"><div class="titlebar"><div><span class="kicker">Alabama prospect database</span><h2>Discover Alabama prospects.</h2><p class="subtle">Browse players from across the state. Search by name, school, graduating class, or position in our full directory.</p></div><a class="btn btnprimary" href="/prospects.html">View all prospects ↗</a></div>
+<div class="prospect-preview" id="prospectPreview"></div><p class="small" id="resultCount" aria-live="polite"></p>
+<div id="emptyProspects" class="empty"><div class="symbol">🏈</div><h3>Player profiles are coming soon.</h3><p>Know an Alabama high school prospect? Submit their information for review.</p><a class="btn btnprimary" href="#submit">Submit a prospect</a></div>
+<div style="margin-top:18px"><a class="btn btnprimary" href="/prospects.html">Search the full prospect directory ↗</a></div></section>
 <section class="area" id="offers"><div class="titlebar"><div><span class="kicker">Recruitment tracker</span><h2>Latest college offers.</h2><p class="subtle">College offer information will appear here as we verify and publish it.</p></div></div><div class="panel"><div class="tablewrap"><table id="offersTable" hidden><thead><tr><th>Prospect</th><th>High school</th><th>Class</th><th>College offer</th><th>Source</th></tr></thead><tbody id="offerRows"></tbody></table></div><div id="emptyOffers" class="empty"><div class="symbol">✉️</div><h3>Offer tracker launching.</h3><p>Send us a public source for an Alabama prospect's college offer to help us build accurate coverage.</p><a class="btn btnprimary" href="#submit">Share an offer</a></div></div></section>
 <section class="area" id="commitments"><div class="titlebar"><div><span class="kicker">Where they land</span><h2>Commitment tracker.</h2><p class="subtle">Follow Alabama prospects as they announce their college decisions.</p></div></div><div class="panel"><div class="tablewrap"><table id="commitmentsTable" hidden><thead><tr><th>Prospect</th><th>High school</th><th>Class</th><th>Committed to</th><th>Source</th></tr></thead><tbody id="commitRows"></tbody></table></div><div id="emptyCommitments" class="empty"><div class="symbol">✅</div><h3>Commitment updates coming soon.</h3><p>We'll post commitments after reviewing a public announcement or credible report.</p><a class="btn btnprimary" href="#submit">Share a commitment</a></div></div></section>
 <section class="area" id="news"><div class="titlebar"><div><span class="kicker">Around Alabama</span><h2>Recruiting news & updates.</h2><p class="subtle">Verified stories, recruiting developments, and updates from our social channels.</p></div></div><div class="cards" id="newsCards">
@@ -90,12 +92,21 @@ function populate(){
  $("totalPlayers").textContent=prospects.length.toLocaleString();
  $("totalOffers").textContent=totalOffers.toLocaleString();
  $("totalCommits").textContent=prospects.filter(p=>clean(p.commitment)).length.toLocaleString();
- const term=$("search").value.trim().toLowerCase(),year=$("classFilter").value,pos=$("positionFilter").value;
- const filtered=prospects.filter(p=>(!year||String(p.year)===year)&&(!pos||clean(p.position).toUpperCase()===pos)&&(!term||[p.name,p.school,p.year,p.position,p.commitment,...(Array.isArray(p.offers)?p.offers:[])].join(" ").toLowerCase().includes(term)));
- $("resultCount").textContent=filtered.length+" matching prospects";
- const body=$("prospectRows");body.replaceChildren();
- filtered.forEach(p=>{const row=document.createElement("tr");row.append(playerCell(p,true));[p.school,p.year,p.position,Array.isArray(p.offers)?p.offers.join(", "):"",p.commitment].forEach(x=>row.append(td(x)));body.append(row);});
- $("prospectTable").hidden=filtered.length===0;$("emptyProspects").hidden=filtered.length>0;
+ const preview=$("prospectPreview");preview.replaceChildren();
+ const featured=prospects.slice().reverse().slice(0,4);
+ featured.forEach(p=>{
+  const card=document.createElement("article");card.className="prospect-preview-card";
+  const a=document.createElement("a");a.href=profileHref(p);a.className="preview-name";a.textContent=clean(p.name);
+  const school=document.createElement("p");school.textContent=[p.school,"Class of "+p.year,p.position].filter(Boolean).join(" · ");school.className="preview-school";
+  const stats=document.createElement("div");stats.className="preview-stats";
+  const count=document.createElement("span");const total=Array.isArray(p.offers)?p.offers.length:0;count.textContent=total+" college offer"+(total===1?"":"s");
+  stats.append(count);
+  if(p.commitment){const commit=document.createElement("span");commit.textContent="Committed: "+p.commitment;stats.append(commit)}
+  const open=document.createElement("a");open.href=profileHref(p);open.className="preview-open";open.textContent="View player profile ↗";
+  card.append(a,school,stats,open);preview.append(card);
+ });
+ $("resultCount").textContent=prospects.length+" Alabama prospects in the full directory";
+ $("emptyProspects").hidden=prospects.length>0;
  const offers=[];prospects.forEach(p=>(Array.isArray(p.offers)?p.offers:[]).forEach(o=>offers.push({p,o})));
  const ob=$("offerRows");ob.replaceChildren();offers.slice().reverse().slice(0,10).forEach(({p,o})=>{const row=document.createElement("tr");row.append(playerCell(p));[p.school,p.year,o].forEach(v=>row.append(td(v)));row.append(sourceLink(p.source));ob.append(row);});
  $("offersTable").hidden=offers.length===0;$("emptyOffers").hidden=offers.length>0;
@@ -119,7 +130,7 @@ async function loadData(){
  }
  populate();
 }
-["search","classFilter","positionFilter"].forEach(id=>$(id).addEventListener("input",populate));
+
 $("year").textContent=new Date().getFullYear();populate();loadData();
 
 
