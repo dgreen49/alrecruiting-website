@@ -260,11 +260,32 @@
   },
   {
     "name": "Braylen Averett",
-    "school": "Central High School (Phenix City",
+    "school": "Central High School (Phenix City)",
     "year": 2029,
     "position": "WR",
     "offers": [
-      "Tennessee"
+      "Alabama",
+      "Alabama State",
+      "Arkansas",
+      "Auburn",
+      "Colorado",
+      "Florida",
+      "Florida State",
+      "Georgia",
+      "Georgia State",
+      "Georgia Tech",
+      "Kansas",
+      "Kentucky",
+      "Liberty",
+      "Miami",
+      "Mississippi State",
+      "Missouri",
+      "Tennessee",
+      "Troy",
+      "Tulane",
+      "Virginia Tech",
+      "Wake Forest",
+      "West Virginia"
     ],
     "commitment": "",
     "source": "https://x.com/4BraylenAverett",
@@ -273,6 +294,20 @@
     "fortyTime": "",
     "fortyTiming": "",
     "highlights": "https://www.hudl.com/video/3/27319550/6a88a51ede5cc2bf58d1ef64",
-    "photo": ""
+    "photo": "",
+    "offerSources": [
+      {
+        "label": "247Sports — offer list",
+        "url": "https://247sports.com/recruitment/braylen-averett-187253/recruitinterests/"
+      },
+      {
+        "label": "On3 / Rivals — recruiting and offers",
+        "url": "https://www.on3.com/rivals/braylen-averett-284515/teams/"
+      },
+      {
+        "label": "Central Football — recruiting profile",
+        "url": "https://www.reddevilrecruiting.com/team-members/braylen/averett"
+      }
+    ]
   }
 ]

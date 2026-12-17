@@ -1,5 +1,54 @@
 [
   {
+    "id": "e34290bd-fdc8-4d71-991f-d06fde0ea642",
+    "type": "other",
+    "date": "2026-12-17",
+    "playerName": "Braylen Averett",
+    "school": "Central High School (Phenix City)",
+    "college": "",
+    "year": 2029,
+    "playerId": "braylen-averett-central-high-school-phenix-city-2029",
+    "title": "Braylen Averett: The Next Big Wide Receiver Out of Central-Phenix City?",
+    "summary": "Class of 2029 wide receiver Braylen Averett set Central-Phenix City's single-season receiving yards record with 59 receptions for 1,375 yards and 15 touchdowns as a sophomore. The Red Devils may have their next elite receiver.",
+    "body": [
+      "PHENIX CITY, Ala. — Central High School has built a reputation for producing some of Alabama's most talented wide receivers. Justyn Ross, Jackson Meeks, Karmello English and Cam Coleman are among the names that have come through the Red Devils' program. Now a member of the 2029 class is making a compelling case to join that tradition.",
+      "Braylen Averett finished his sophomore campaign with 59 receptions for 1,375 receiving yards and 15 touchdowns in 13 games. His high school coach confirmed that the 1,375 yards set a new Central single-season receiving record. MaxPreps' 2026 Class 6A receiving leaderboard also records those totals.",
+      "The significance of that number becomes even clearer when considering Cam Coleman. The former Central standout and consensus five-star recruit recorded 1,372 yards on 61 catches during his senior season in 2023, according to his University of Texas athletics biography. Averett surpassed that yardage total by three — with two more years of high school eligibility remaining.",
+      "Averett's season was not just about volume. The sophomore averaged 23.3 yards per reception and 105.8 receiving yards per game, while finding the end zone 15 times. MaxPreps lists him second in Alabama's Class 6A in receiving yardage. Those numbers illustrate how much damage he was able to do on relatively few touches.",
+      "College programs have taken notice. As of December 17, AL Recruiting has verified 22 reported offers, including Alabama, Auburn, Georgia, Florida, Florida State, Miami and Tennessee, using the 247Sports and On3/Rivals recruiting databases alongside Central's own recruiting information. His updated AL Recruiting profile includes the complete list and source links.",
+      "Central's track record at receiver is already impressive, and Averett has established a mark of his own. Whether he ultimately follows the path of the program's former stars or charts a different course, a record-setting sophomore season is a strong statement. He is one of Alabama's young receivers worth watching closely heading into 2027."
+    ],
+    "source": "https://www.maxpreps.com/al/football/26-27/class/class-6a/stat-leaders/offense/receiving/yds-g/?statedivisionid=85c06ae6-35a0-43d2-af22-988f68093e04",
+    "url": "https://www.maxpreps.com/al/football/26-27/class/class-6a/stat-leaders/offense/receiving/yds-g/?statedivisionid=85c06ae6-35a0-43d2-af22-988f68093e04",
+    "sources": [
+      {
+        "label": "Texas Athletics — Cam Coleman biography and high school statistics",
+        "url": "https://texaslonghorns.com/sports/football/roster/cam-coleman/16950"
+      },
+      {
+        "label": "Central Football — program legends",
+        "url": "https://www.reddevilrecruiting.com/program-legends"
+      },
+      {
+        "label": "Coastal Carolina Athletics — Karmello English biography",
+        "url": "https://goccusports.com/sports/football/roster/karmello-english/22303"
+      },
+      {
+        "label": "247Sports — offer list",
+        "url": "https://247sports.com/recruitment/braylen-averett-187253/recruitinterests/"
+      },
+      {
+        "label": "On3 / Rivals — recruiting and offers",
+        "url": "https://www.on3.com/rivals/braylen-averett-284515/teams/"
+      }
+    ],
+    "images": [
+      "https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/news/central-phenix-city-logo.png"
+    ],
+    "photoCredit": "Central High School logo, via the Central Football recruiting website (editorial identification).",
+    "publishedAt": "2026-12-17T18:55:15.139Z"
+  },
+  {
     "id": "8d8b5c6a-7ef4-4bf2-8ab1-3c3b16a0e627",
     "type": "other",
     "date": "2026-12-15",

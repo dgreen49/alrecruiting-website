@@ -55,3 +55,33 @@ test('news approval reports partial success honestly when linked player write fa
 
 test('deployed public-data router dispatches news submission and protected news review',async()=>{const r=await call('publicData',{method:'POST',query:{kind:'submit-news'},body:newsBody()});assert.equal(r.code,201);assert.equal(pending('news/pending/').length,1);assert.equal((await call('publicData',{query:{kind:'review-news'}})).code,401);assert.equal((await call('publicData',{query:{kind:'news-photo',id:'00000000-0000-0000-0000-000000000000',index:0,ext:'jpg'}})).code,401);const list=await call('publicData',{query:{kind:'review-news'},auth:true});assert.equal(list.code,200);assert.equal(list.body.items.length,1)});
 test('news clients reference deployed router and API directory stays within 12 functions',()=>{const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..');assert.equal(fs.readdirSync(path.join(root,'api')).filter(n=>n.endsWith('.js')).length,12);for(const page of ['news-submit.html','news-review.html']){const html=fs.readFileSync(path.join(root,page),'utf8');assert.ok(!html.includes('/api/news?action='),page);assert.match(html,/\/api\/public-data\?kind=/);}});
+
+test('admin saves preserve recruiting citations, complete articles and approved editorial images',async()=>{
+ const offerSources=[{label:'Recruiting offer database',url:'https://example.com/offers'}];
+ const p={...testPlayer,offerSources};
+ let res=await call('manage',{method:'PUT',auth:true,query:{kind:'prospects'},body:{sha:'fixture-sha',items:[p]}});
+ assert.equal(res.code,200);
+ assert.deepEqual(published['data/prospects.json'][0].offerSources,offerSources);
+ const image='https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/news/fixture.png';
+ const logo='https://upload.wikimedia.org/wikipedia/commons/a/b/fixture.png';
+ const article={...originalNews,id:'11111111-1111-4111-8111-111111111111',title:'Fixture feature',type:'other',url:originalNews.source,body:['First paragraph.','Second paragraph.'],sources:offerSources,images:[image,logo,'javascript:alert(1)'],photoCredit:'Source credit'};
+ res=await call('manage',{method:'PUT',auth:true,query:{kind:'news'},body:{sha:'fixture-sha',items:[article]}});
+ assert.equal(res.code,200);
+ const saved=published['data/news.json'][0];
+ assert.deepEqual(saved.body,article.body);
+ assert.deepEqual(saved.sources,offerSources);
+ assert.deepEqual(saved.images,[image,logo]);
+ assert.equal(saved.photoCredit,article.photoCredit);
+});
+
+test('public player profile renders safe offer citation links without changing the X account',async()=>{
+ const handler=require('../api/player');
+ published['data/prospects.json'][0].offerSources=[{label:'Recruiting database',url:'https://example.com/offers'},{label:'unsafe source',url:'javascript:alert(1)'}];
+ const res={code:200,setHeader(){},status(c){this.code=c;return this},send(html){this.html=html;return this}};
+ await handler({method:'GET',query:{slug:'test-player-fixture-high-school-2028'}},res);
+ assert.equal(res.code,200);
+ assert.match(res.html,/Recruiting sources/);
+ assert.match(res.html,/href="https:\/\/example\.com\/offers"/);
+ assert.match(res.html,/href="https:\/\/x\.com\/TestPlayer"/);
+ assert.doesNotMatch(res.html,/javascript:alert|unsafe source/);
+});

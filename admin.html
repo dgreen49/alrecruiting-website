@@ -94,6 +94,7 @@ async function publish(next){
 $("recordForm").addEventListener("submit",async event=>{event.preventDefault();let item;
  if(kind==="prospects"){item={name:$("playerName").value.trim(),school:$("school").value.trim(),year:Number($("gradYear").value),position:$("position").value,offers:[...new Set($("offers").value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean))],commitment:$("commitment").value.trim(),source:$("source").value.trim(),height:$("height").value.trim(),weight:$("weight").value?Number($("weight").value):"",highlights:normalizeHighlightInput($("highlights").value),fortyTime:$("fortyTime").value.trim(),fortyTiming:$("fortyTiming").value,photo:editing>=0?(records[editing].photo||""):""}}
  else{item={title:$("headline").value.trim(),date:$("pubDate").value,summary:$("summary").value.trim(),url:$("articleUrl").value.trim()}}
+ if(editing>=0){item={...records[editing],...item};if(kind==="news"&&item.id)item.source=item.url;}
  try{
  if(kind==="prospects"&&Boolean(item.fortyTime)!==Boolean(item.fortyTiming))throw Error("Enter both the 40-yard dash time and its timing method, or leave both blank.");
  if(kind==="prospects"&&$("adminPhotoFile").files?.length){

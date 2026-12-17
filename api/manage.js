@@ -5,6 +5,18 @@ const PATHS={prospects:"data/prospects.json",news:"data/news.json"};
 const raw=v=>typeof v==="string"?v.trim():"";
 const clean=(v,max)=>raw(v).slice(0,max);
 function validUrl(v){if(!v)return "";try{const u=new URL(String(v));if(u.protocol!=="https:"||!u.hostname||u.username||u.password||String(v).length>600)throw Error();return u.toString()}catch{throw Error("Each source must be a valid HTTPS link")}}
+function citationLinks(value){
+ if(!Array.isArray(value))return [];
+ return value.slice(0,5).filter(x=>x&&typeof x==="object"&&clean(x.label,100)&&x.url).map(x=>({label:clean(x.label,100),url:validUrl(x.url)})).filter(x=>x.url);
+}
+function articleImage(value){
+ if(safePhoto(value))return safePhoto(value);
+ try{const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password)return "";
+ if(u.hostname==="upload.wikimedia.org"&&u.pathname.startsWith("/wikipedia/commons/"))return u.href;
+ if(u.hostname==="raw.githubusercontent.com"&&u.pathname.startsWith("/"+REPO+"/main/media/news/")&&/\.(png|jpe?g|webp)$/i.test(u.pathname))return u.href;
+ }catch{}
+ return "";
+}
 function validate(input,kind){
  if(!Array.isArray(input)||input.length>1500)throw Error("Expected a list of up to 1500 records");
  return input.map((item,i)=>{
@@ -20,13 +32,13 @@ function validate(input,kind){
  if(item.highlights&&!safeHighlight(item.highlights))throw Error("Invalid highlight URL on row "+(i+1));
  if(item.photo&&!safePhoto(item.photo))throw Error("Invalid player photo URL on row "+(i+1));
  if(Boolean(item.fortyTime)!==Boolean(item.fortyTiming)||item.fortyTime&&!fortyTime(item.fortyTime)||item.fortyTiming&&!fortyTiming(item.fortyTiming))throw Error("40-yard dash requires a valid time and laser/hand timing method on row "+(i+1));
- return {name,school,year,position,offers,commitment:clean(item.commitment,120),source,height:height(item.height),weight:weight(item.weight),fortyTime:fortyTime(item.fortyTime),fortyTiming:fortyTiming(item.fortyTiming),highlights:safeHighlight(item.highlights),photo:safePhoto(item.photo)};
+ return {name,school,year,position,offers,commitment:clean(item.commitment,120),source,height:height(item.height),weight:weight(item.weight),fortyTime:fortyTime(item.fortyTime),fortyTiming:fortyTiming(item.fortyTiming),highlights:safeHighlight(item.highlights),photo:safePhoto(item.photo),...(Array.isArray(item.offerSources)?{offerSources:citationLinks(item.offerSources)}:{})};
  }
  if(item.id&&item.type){
   if(!/^[a-f0-9-]{36}$/.test(item.id))throw Error("Invalid news ID on row "+(i+1));
-  const p=validateNews(item),imgs=Array.isArray(item.images)?item.images.map(safePhoto).filter(Boolean).slice(0,3):[];
+  const p=validateNews(item),imgs=Array.isArray(item.images)?item.images.map(articleImage).filter(Boolean).slice(0,3):[];
   const displayTitle=clean(item.title,180)||newsHeadline(p);
-  return {...p,id:item.id,title:displayTitle,summary:clean(item.summary,650),images:imgs,url:validUrl(item.url)||p.source||"",publishedAt:clean(item.publishedAt,40)};
+  return {...p,id:item.id,title:displayTitle,summary:clean(item.summary,650),images:imgs,url:validUrl(item.url)||p.source||"",publishedAt:clean(item.publishedAt,40),...(Array.isArray(item.body)?{body:item.body.slice(0,15).map(x=>clean(x,1600)).filter(Boolean)}:{}),...(Array.isArray(item.sources)?{sources:citationLinks(item.sources)}:{}),...(item.photoCredit?{photoCredit:clean(item.photoCredit,300)}:{})};
  }
  const title=clean(item.title,180),summary=clean(item.summary,650),date=raw(item.date),url=validUrl(item.url);
  if(!title||!summary||!url||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(new Date(date+"T00:00:00Z").getTime()))throw Error("Invalid news title, date, summary or source on row "+(i+1));
