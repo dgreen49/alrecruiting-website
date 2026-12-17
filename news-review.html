@@ -15,7 +15,7 @@ async function init(){
 }
 async function load(){
  if(busy)return;busy=true;$("reload").disabled=true;$("status").textContent="Loading private recruiting news queue…";
- try{const data=await req("/api/news?action=review");items=data.items;render();$("status").textContent=items.length+" pending news tips"+(data.hasMore?" (more pending)":"")}catch(e){$("status").textContent=e.message;$("status").className="error"}finally{busy=false;$("reload").disabled=false}
+ try{const data=await req("/api/public-data?kind=review-news");items=data.items;render();$("status").textContent=items.length+" pending news tips"+(data.hasMore?" (more pending)":"")}catch(e){$("status").textContent=e.message;$("status").className="error"}finally{busy=false;$("reload").disabled=false}
 }
 function render(){
  const root=$("cards");root.replaceChildren();
@@ -27,7 +27,7 @@ function render(){
   card.append(node("p",p.summary||""));card.append(node("p","Player: "+p.playerName+" · School: "+p.school+" · College/Event: "+(p.college||"—")));
   if(p.playerId){const a=node("a","Linked player profile ↗");a.href="/players/"+p.playerId;a.target="_blank";card.append(a)}
   if(p.source){try{const u=new URL(p.source);if(u.protocol==="https:"){const a=node("a"," Public announcement ↗");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";card.append(a)}}catch{}}
-  if(Array.isArray(p.photos)&&p.photos.length){const pics=document.createElement("div");pics.className="photos";for(const photo of p.photos){if(!["jpg","png","webp"].includes(photo.ext)||!Number.isInteger(photo.index))continue;const img=document.createElement("img");img.src="/api/news?action=photo&id="+encodeURIComponent(p.id)+"&index="+photo.index+"&ext="+photo.ext;img.alt="Private submitted news photo";pics.append(img)}card.append(pics);card.append(node("p",p.photoRights?"Photo rights affirmed by submitter; confirm independently when needed.":"PHOTO RIGHTS NOT CONFIRMED — do not approve."))}
+  if(Array.isArray(p.photos)&&p.photos.length){const pics=document.createElement("div");pics.className="photos";for(const photo of p.photos){if(!["jpg","png","webp"].includes(photo.ext)||!Number.isInteger(photo.index))continue;const img=document.createElement("img");img.src="/api/public-data?kind=news-photo&id="+encodeURIComponent(p.id)+"&index="+photo.index+"&ext="+photo.ext;img.alt="Private submitted news photo";pics.append(img)}card.append(pics);card.append(node("p",p.photoRights?"Photo rights affirmed by submitter; confirm independently when needed.":"PHOTO RIGHTS NOT CONFIRMED — do not approve."))}
   const note=node("p","This tip is private. Verify the date, recruiting information and any photo rights before publishing. The submitted date controls chronological placement.");note.className="private";card.append(note);
   let syncBox=null;if(p.playerId&&["offer","commitment","decommitment"].includes(p.type)){const syncLabel=document.createElement("label");syncLabel.className="check";syncLabel.style.cssText="display:flex;gap:10px;margin:12px 0;align-items:center";syncBox=document.createElement("input");syncBox.type="checkbox";syncLabel.append(syncBox,node("span","Also update this player’s published "+(p.type==="offer"?"college offers":p.type==="commitment"?"college commitment":"commitment status")+" when approving."));card.append(syncLabel)}
   const buttons=document.createElement("div");const edit=node("button","Edit tip");edit.className="btn outline";edit.onclick=()=>editor(p,card);const approve=node("button","Approve & Publish");approve.className="btn";approve.onclick=()=>decide(p,"approve",!!syncBox?.checked);const reject=node("button","Reject");reject.className="btn danger";reject.onclick=()=>decide(p,"reject");buttons.append(edit,approve,reject);card.append(buttons);root.append(card);
@@ -56,7 +56,7 @@ function editor(p,card){
  form.append(grid);const actions=document.createElement("div");actions.style.marginTop="14px";
  const save=node("button","Save Corrections");save.className="btn";save.type="submit";const cancel=node("button","Cancel");cancel.type="button";cancel.className="btn outline";cancel.onclick=()=>form.remove();actions.append(save,cancel);form.append(actions);
  form.onsubmit=async e=>{e.preventDefault();if(busy)return;const fields=Object.fromEntries(new FormData(form));busy=true;save.disabled=true;
- try{await req("/api/news?action=review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:p.id,action:"edit",version:String(p.editedAt||p.submittedAt||""),fields})});$("status").className="good";$("status").textContent="Corrections saved. News remains pending approval."}catch(err){$("status").className="error";$("status").textContent=err.message;return}finally{busy=false;save.disabled=false}await load()};
+ try{await req("/api/public-data?kind=review-news",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:p.id,action:"edit",version:String(p.editedAt||p.submittedAt||""),fields})});$("status").className="good";$("status").textContent="Corrections saved. News remains pending approval."}catch(err){$("status").className="error";$("status").textContent=err.message;return}finally{busy=false;save.disabled=false}await load()};
  card.append(form);form.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 function playerKey(p){const slug=s=>String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");return [slug(p.name),slug(p.school),String(p.year)].join("-")}
@@ -64,7 +64,7 @@ async function decide(p,action,updatePlayer=false){
  if(busy)return;
  if(!confirm(action==="approve"?"Publish "+p.playerName+"'s "+(TYPES[p.type]||"recruiting news")+" dated "+p.date+"?":"Reject and delete this submitted news and its private photos?"))return;
  busy=true;$("status").className="";$("status").textContent=action==="approve"?"Publishing news…":"Rejecting tip…";
- try{const r=await req("/api/news?action=review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:p.id,action,updatePlayer})});$("status").className="good";$("status").textContent=r.warning|| (action==="approve"?"News published successfully.":"News tip rejected.")}catch(e){$("status").className="error";$("status").textContent=e.message}finally{busy=false}await load();
+ try{const r=await req("/api/public-data?kind=review-news",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:p.id,action,updatePlayer})});$("status").className="good";$("status").textContent=r.warning|| (action==="approve"?"News published successfully.":"News tip rejected.")}catch(e){$("status").className="error";$("status").textContent=e.message}finally{busy=false}await load();
 }
 $("reload").addEventListener("click",load);init();
 </script></body></html>

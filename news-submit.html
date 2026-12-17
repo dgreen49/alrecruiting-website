@@ -88,7 +88,7 @@ $("tipForm").addEventListener("submit",async e=>{
   const payload={...values,photos,photoRights:!!values.photoRights,confirmPublic:!!values.confirmPublic,challenge,turnstileToken};
   delete payload.profileStatus;delete payload.photos;
   payload.photos=photos;
-  const resp=await fetch("/api/news?action=submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const resp=await fetch("/api/public-data?kind=submit-news",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   const data=await resp.json().catch(()=>({}));if(!resp.ok)throw Error(data.error||"Submission failed");
   form.hidden=true;$("thanks").hidden=false;$("thanks").focus({preventScroll:true});$("thanks").scrollIntoView({block:"center",behavior:"smooth"});
   challenge="";turnstileToken="";
