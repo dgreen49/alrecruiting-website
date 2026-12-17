@@ -215,5 +215,27 @@
     "fortyTiming": "",
     "highlights": "",
     "photo": "https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/players/95fae584-84e2-4420-a11c-9f0e67968561.jpg"
+  },
+  {
+    "name": "Adrian Derico",
+    "school": "Briarwood Christian School",
+    "year": 2028,
+    "position": "OL",
+    "offers": [
+      "Dartmouth",
+      "Liberty",
+      "Kansas",
+      "Middle Tennessee State",
+      "Samford",
+      "Mississippi State"
+    ],
+    "commitment": "",
+    "source": "https://x.com/AdrianDerico1",
+    "height": "6'6\"",
+    "weight": 325,
+    "fortyTime": "",
+    "fortyTiming": "",
+    "highlights": "https://www.hudl.com/video/3/18537859/6b157e142f01f59b15d92c52",
+    "photo": ""
   }
 ]
