@@ -5,7 +5,7 @@ module.exports=async(req,res)=>{
  const fail=reason=>res.redirect(302,ORIGIN+"/admin.html?error="+encodeURIComponent(reason));
  if(req.method!=="GET"||!configured())return fail("not-configured");
  const state=String(req.query.state||""),saved=cookie(req,"ar_oauth_state"),verifier=cookie(req,"ar_oauth_pkce"),code=String(req.query.code||"");
- if(!code||!saved||!verifier||code.length>200||state.length!==saved.length||!crypto.timingSafeEqual(Buffer.from(state),Buffer.from(saved)))return fail("invalid-login-state");
+ if(!code||!saved||!verifier||code.length>200||!(/^[A-Za-z0-9_-]{32}$/.test(state)&&/^[A-Za-z0-9_-]{32}$/.test(saved))||!crypto.timingSafeEqual(Buffer.from(state),Buffer.from(saved)))return fail("invalid-login-state");
  try{
  const r=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{Accept:"application/json","Content-Type":"application/json"},body:JSON.stringify({client_id:process.env.GITHUB_OAUTH_CLIENT_ID,client_secret:process.env.GITHUB_OAUTH_CLIENT_SECRET,code,redirect_uri:ORIGIN+"/api/callback",code_verifier:verifier}),signal:AbortSignal.timeout(10000)});
  if(!r.ok)return fail("github-login-failed");
@@ -17,3 +17,4 @@ module.exports=async(req,res)=>{
  return res.redirect(302,ORIGIN+"/admin.html");
  }catch(err){console.error("GitHub OAuth error",err.message);return fail("login-unavailable")}
 };
+

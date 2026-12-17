@@ -145,17 +145,26 @@ async function encodePhoto(file){
  if(data.length>1600000)throw Error("Photo is still too large. Please choose a smaller image.");
  return data;
 }
-let submissionChallenge="",turnstileToken="";
+let submissionChallenge="",turnstileToken="",turnstileRequired=false,turnstileWidget=null,turnstileLoading=null;
+function loadGuardScript(){
+ if(window.turnstile)return Promise.resolve();
+ if(!turnstileLoading)turnstileLoading=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.onload=resolve;script.onerror=()=>{turnstileLoading=null;script.remove();reject(Error("Security verification could not load."))};document.head.append(script)});
+ return turnstileLoading;
+}
+function resetGuard(){turnstileToken="";if(turnstileRequired){$("submitProspectButton").disabled=true;if(turnstileWidget!==null&&window.turnstile)window.turnstile.reset(turnstileWidget)}}
 async function refreshSubmissionChallenge(){
+ const button=$("submitProspectButton"),status=$("submissionStatus");button.disabled=true;submissionChallenge="";turnstileToken="";
  try{const response=await fetch("/api/submission-challenge",{cache:"no-store"}),result=await response.json();if(!response.ok||!result.available)throw Error(result.error||"Submission intake unavailable");
- submissionChallenge=result.challenge;
- if(result.turnstileSiteKey){const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.onload=()=>{if(window.turnstile){window.turnstile.render("#turnstileSlot",{sitekey:result.turnstileSiteKey,callback:token=>turnstileToken=token,"expired-callback":()=>turnstileToken=""})}};document.head.append(script)}
- $("submitProspectButton").disabled=false;$("submissionStatus").textContent="Required fields are marked *. Submissions are reviewed before publishing.";
- }catch(err){$("submitProspectButton").disabled=true;$("submissionStatus").textContent="Online submissions are currently unavailable. Please contact AL Recruiting through our social accounts.";}}
+ submissionChallenge=result.challenge;turnstileRequired=!!result.turnstileSiteKey;
+ if(turnstileRequired){status.textContent="Complete the security verification to submit.";await loadGuardScript();if(!window.turnstile)throw Error("Security verification unavailable");
+ if(turnstileWidget===null){turnstileWidget=window.turnstile.render("#turnstileSlot",{sitekey:result.turnstileSiteKey,action:"prospect",callback:token=>{turnstileToken=token;button.disabled=false;status.textContent="Security verification complete. Submissions are reviewed before publishing."},"expired-callback":()=>{turnstileToken="";button.disabled=true;status.textContent="Security check expired. Please verify again."},"error-callback":()=>{turnstileToken="";button.disabled=true;status.textContent="Security verification failed. Please retry or reload the page."}})}else{window.turnstile.reset(turnstileWidget)}
+ }else{button.disabled=false;status.textContent="Required fields are marked *. Submissions are reviewed before publishing."}
+ }catch(err){button.disabled=true;status.textContent="Online submissions are currently unavailable. Please contact AL Recruiting through our social accounts.";}}
 $("publicSubmission").addEventListener("submit",async event=>{
  event.preventDefault();const form=event.currentTarget,button=$("submitProspectButton"),status=$("submissionStatus");
  button.disabled=true;status.className="small";status.textContent="Submitting securely…";
  const raw=Object.fromEntries(new FormData(form));
+ if(!submissionChallenge||(turnstileRequired&&!turnstileToken)){status.textContent="Complete the security verification before submitting.";return;}
  const payload={...raw,challenge:submissionChallenge,confirmPublic:raw.confirmPublic==="on",turnstileToken};
  if(!/^@?[A-Za-z0-9_]{1,15}$/.test(String(raw.source||"").trim())){status.className="small submission-error";status.textContent="Please enter a valid X username (example: @PlayerUsername).";button.disabled=false;return;}
  if(Boolean(raw.fortyTime)!==Boolean(raw.fortyTiming)){status.className="small submission-error";status.textContent="Please provide both a 40-yard dash time and its timing method, or leave both blank.";button.disabled=false;return;}
@@ -163,10 +172,9 @@ $("publicSubmission").addEventListener("submit",async event=>{
  if(raw.photoFile&&raw.photoFile.size){if(!raw.photoRights)throw Error("Please confirm you have the rights or permission to publish the photo.");payload.photo=await encodePhoto(raw.photoFile);payload.photoRights=true;}else{payload.photo="";payload.photoRights=false;}
  delete payload.photoFile;
  const r=await fetch("/api/submit-prospect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"Submission failed");
- form.reset();turnstileToken="";if(window.turnstile)window.turnstile.reset();
+ form.reset();submissionChallenge="";turnstileToken="";
  form.hidden=true;$("submissionThanks").hidden=false;$("submissionThanks").focus({preventScroll:true});$("submissionThanks").scrollIntoView({behavior:"smooth",block:"center"});
- await refreshSubmissionChallenge();
- }catch(err){status.className="small submission-error";status.textContent=err.message;button.disabled=false;if(/expired|quickly/i.test(err.message))await refreshSubmissionChallenge()}
+ }catch(err){status.className="small submission-error";status.textContent=err.message;if(/expired|quickly/i.test(err.message))await refreshSubmissionChallenge();else if(turnstileRequired)resetGuard();else button.disabled=false;}
 });
 $("addAnotherProspect").addEventListener("click",()=>{
  $("submissionThanks").hidden=true;
