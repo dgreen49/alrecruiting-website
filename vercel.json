@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/news",
+      "destination": "/news.html"
+    },
+    {
       "source": "/players/:slug",
       "destination": "/api/player?slug=:slug"
     },
