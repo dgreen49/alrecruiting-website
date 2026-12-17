@@ -23,7 +23,7 @@
 <label class="full check"><input type="checkbox" name="photoRights" id="photoRights"><span><strong>Photo permission:</strong> If attaching photos, I confirm I own them or have the copyright owner's permission to authorize AL Recruiting to display them publicly, including social media previews. Credit alone does not provide permission.</span></label>
 <label class="full check"><input type="checkbox" name="confirmPublic" required><span>I confirm the information is public, appropriate to share, and contains no private contact information.</span></label>
 <label class="honey">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-<div class="full" id="turnstile"></div>
+<div class="full" id="newsTurnstileSlot"></div>
 <div class="full"><button class="btn" id="submitButton" type="submit" disabled>Submit Recruiting News</button><p id="status" role="status" class="hint">Checking submission availability…</p></div>
 </div></form>
 <section id="thanks" class="thanks" role="status" tabindex="-1" hidden><div class="circle">✓</div><h2>Thank you for your news tip!</h2><p>Your recruiting news has been submitted for review. It will not appear publicly until approved by AL Recruiting.</p><button id="another" class="btn" type="button">+ Submit Another Update</button></section>
@@ -42,26 +42,27 @@ function syncPlayer(){
 $("profileStatus").addEventListener("change",()=>{$("existing").value="";for(const id of ["playerName","school","year"]){$(id).value="";$(id).readOnly=false}syncPlayer()});
 $("existing").addEventListener("change",()=>{for(const id of ["playerName","school","year"])$(id).value="";syncPlayer()});
 async function init(){
+ const verification=challengeLoad();
  try{
-  const p=await fetch("https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/data/prospects.json",{cache:"no-store"});
-  if(p.ok){const rows=await p.json();players=Array.isArray(rows)?rows:[];players.forEach(p=>{const o=document.createElement("option");o.value=[slug(p.name),slug(p.school),String(p.year)].join("-");o.textContent=p.name+" — "+p.school+" ("+p.year+")";$("existing").append(o)})}
+  const p=await fetch("/api/public-data?kind=prospects",{cache:"no-store"});
+  if(p.ok){const data=await p.json();players=Array.isArray(data.items)?data.items:[];players.forEach(p=>{const o=document.createElement("option");o.value=[slug(p.name),slug(p.school),String(p.year)].join("-");o.textContent=p.name+" — "+p.school+" ("+p.year+")";$("existing").append(o)})}
  }catch(e){console.warn("Unable to load existing players",e)}
  if(!players.length){$("profileStatus").value="new";$("profileStatus").querySelector('option[value="existing"]').disabled=true}
- syncPlayer();await challengeLoad();
+ syncPlayer();await verification;
 }
 function loadGuardScript(){
- if(window.turnstile)return Promise.resolve();
+ if(typeof window.turnstile?.render==="function")return Promise.resolve();
  if(!turnstileLoading)turnstileLoading=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.onload=resolve;script.onerror=()=>{turnstileLoading=null;script.remove();reject(Error("Security verification could not load."))};document.head.append(script)});
  return turnstileLoading;
 }
-function resetGuard(){turnstileToken="";if(turnstileRequired){$("submitButton").disabled=true;if(turnstileWidget!==null&&window.turnstile)window.turnstile.reset(turnstileWidget)}}
+function resetGuard(){turnstileToken="";if(turnstileRequired){$("submitButton").disabled=true;if(turnstileWidget!==null&&typeof window.turnstile?.reset==="function")window.turnstile.reset(turnstileWidget)}}
 async function challengeLoad(){
  const button=$("submitButton"),status=$("status");button.disabled=true;challenge="";turnstileToken="";
  try{
   const r=await fetch("/api/submission-challenge",{cache:"no-store"}),data=await r.json();if(!r.ok||!data.available)throw Error("Unavailable");
   challenge=data.challenge;turnstileRequired=!!data.turnstileSiteKey;
-  if(turnstileRequired){status.textContent="Complete the security verification to submit.";await loadGuardScript();if(!window.turnstile)throw Error("Security verification unavailable");
-   if(turnstileWidget===null){turnstileWidget=window.turnstile.render("#turnstile",{sitekey:data.turnstileSiteKey,action:"news",callback:t=>{turnstileToken=t;button.disabled=false;status.textContent="Security verification complete. We review each news tip before publication."},"expired-callback":()=>{turnstileToken="";button.disabled=true;status.textContent="Security check expired. Please verify again."},"error-callback":()=>{turnstileToken="";button.disabled=true;status.textContent="Security verification failed. Please retry or reload the page."}})}else{window.turnstile.reset(turnstileWidget)}
+  if(turnstileRequired){status.textContent="Complete the security verification to submit.";await loadGuardScript();if(typeof window.turnstile?.render!=="function")throw Error("Security verification unavailable");
+   if(turnstileWidget===null){turnstileWidget=window.turnstile.render("#newsTurnstileSlot",{sitekey:data.turnstileSiteKey,action:"news",callback:t=>{turnstileToken=t;button.disabled=false;status.textContent="Security verification complete. We review each news tip before publication."},"expired-callback":()=>{turnstileToken="";button.disabled=true;status.textContent="Security check expired. Please verify again."},"error-callback":()=>{turnstileToken="";button.disabled=true;status.textContent="Security verification failed. Please retry or reload the page."}})}else{window.turnstile.reset(turnstileWidget)}
   }else{button.disabled=false;status.textContent="We review each news tip before publication."}
  }catch(e){button.disabled=true;status.textContent="News submissions are currently unavailable."}
 }
