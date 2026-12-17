@@ -32,7 +32,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const slug=s=>String(s||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-let players=[],challenge="",turnstileToken="";
+let players=[],challenge="",turnstileToken="",turnstileRequired=false,turnstileWidget=null,turnstileLoading=null;
 function syncPlayer(){
  const mode=$("profileStatus").value,has=mode==="existing";$("existingWrap").hidden=!has;
  const player=players.find(p=>[slug(p.name),slug(p.school),String(p.year)].join("-")===$("existing").value);
@@ -49,17 +49,21 @@ async function init(){
  if(!players.length){$("profileStatus").value="new";$("profileStatus").querySelector('option[value="existing"]').disabled=true}
  syncPlayer();await challengeLoad();
 }
+function loadGuardScript(){
+ if(window.turnstile)return Promise.resolve();
+ if(!turnstileLoading)turnstileLoading=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.onload=resolve;script.onerror=()=>{turnstileLoading=null;script.remove();reject(Error("Security verification could not load."))};document.head.append(script)});
+ return turnstileLoading;
+}
+function resetGuard(){turnstileToken="";if(turnstileRequired){$("submitButton").disabled=true;if(turnstileWidget!==null&&window.turnstile)window.turnstile.reset(turnstileWidget)}}
 async function challengeLoad(){
+ const button=$("submitButton"),status=$("status");button.disabled=true;challenge="";turnstileToken="";
  try{
-  const r=await fetch("/api/submission-challenge",{cache:"no-store"}),data=await r.json();
-  if(!r.ok||!data.available)throw Error("Unavailable");
-  challenge=data.challenge;$("submitButton").disabled=false;$("status").textContent="We review each news tip before publication.";
-  if(data.turnstileSiteKey&&!document.getElementById("turnstileScript")){
-   const script=document.createElement("script");script.id="turnstileScript";script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;
-   script.onload=()=>{if(window.turnstile)window.turnstile.render("#turnstile",{sitekey:data.turnstileSiteKey,callback:t=>turnstileToken=t,"expired-callback":()=>turnstileToken=""})};
-   document.head.append(script);
-  }
- }catch(e){$("submitButton").disabled=true;$("status").textContent="News submissions are currently unavailable."}
+  const r=await fetch("/api/submission-challenge",{cache:"no-store"}),data=await r.json();if(!r.ok||!data.available)throw Error("Unavailable");
+  challenge=data.challenge;turnstileRequired=!!data.turnstileSiteKey;
+  if(turnstileRequired){status.textContent="Complete the security verification to submit.";await loadGuardScript();if(!window.turnstile)throw Error("Security verification unavailable");
+   if(turnstileWidget===null){turnstileWidget=window.turnstile.render("#turnstile",{sitekey:data.turnstileSiteKey,action:"news",callback:t=>{turnstileToken=t;button.disabled=false;status.textContent="Security verification complete. We review each news tip before publication."},"expired-callback":()=>{turnstileToken="";button.disabled=true;status.textContent="Security check expired. Please verify again."},"error-callback":()=>{turnstileToken="";button.disabled=true;status.textContent="Security verification failed. Please retry or reload the page."}})}else{window.turnstile.reset(turnstileWidget)}
+  }else{button.disabled=false;status.textContent="We review each news tip before publication."}
+ }catch(e){button.disabled=true;status.textContent="News submissions are currently unavailable."}
 }
 async function encode(file){
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024)throw Error("Please select JPEG, PNG or WebP images smaller than 8 MB.");
@@ -79,17 +83,17 @@ $("tipForm").addEventListener("submit",async e=>{
   if(values.profileStatus==="existing"&&!values.playerId)throw Error("Select an existing player or choose New Player.");
   if(files.length>3)throw Error("Select up to 3 photos.");
   if(files.length&&!values.photoRights)throw Error("Confirm that you have permission to publish the photos.");
-  if(!challenge)throw Error("Refresh the form and try again.");
+  if(!challenge||(turnstileRequired&&!turnstileToken))throw Error("Complete the security verification or refresh the form.");
   const photos=[];for(const f of files)photos.push(await encode(f));
   const payload={...values,photos,photoRights:!!values.photoRights,confirmPublic:!!values.confirmPublic,challenge,turnstileToken};
   delete payload.profileStatus;delete payload.photos;
   payload.photos=photos;
-  const resp=await fetch("/api/news?action=submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const resp=await fetch("/api/public-data?kind=submit-news",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   const data=await resp.json().catch(()=>({}));if(!resp.ok)throw Error(data.error||"Submission failed");
   form.hidden=true;$("thanks").hidden=false;$("thanks").focus({preventScroll:true});$("thanks").scrollIntoView({block:"center",behavior:"smooth"});
-  challenge="";turnstileToken="";if(window.turnstile)window.turnstile.reset();await challengeLoad();
- }catch(err){status.className="error";status.textContent=err.message;button.disabled=false;if(/expired|quickly/i.test(err.message))await challengeLoad()}
+  challenge="";turnstileToken="";
+ }catch(err){status.className="error";status.textContent=err.message;if(/expired|quickly/i.test(err.message))await challengeLoad();else if(turnstileRequired)resetGuard();else button.disabled=false;}
 });
-$("another").addEventListener("click",()=>{$("thanks").hidden=true;$("tipForm").hidden=false;$("tipForm").reset();$("photoPreview").replaceChildren();$("submitButton").disabled=false;syncPlayer();challengeLoad();$("tipForm").scrollIntoView({behavior:"smooth",block:"start"})});
+$("another").addEventListener("click",()=>{$("thanks").hidden=true;$("tipForm").hidden=false;$("tipForm").reset();$("photoPreview").replaceChildren();syncPlayer();challengeLoad();$("tipForm").scrollIntoView({behavior:"smooth",block:"start"})});
 init();
 </script></body></html>
