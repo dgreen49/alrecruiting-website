@@ -32,7 +32,7 @@
 <label>Position *<select class="field" id="position"><option>QB</option><option>RB</option><option>WR</option><option>TE</option><option>OL</option><option>DL</option><option>LB</option><option>DB</option><option>ATH</option><option>K</option><option>P</option></select></label>
 <label class="full">College offers (one college per line)<textarea class="field" id="offers" maxlength="4000" placeholder="Alabama&#10;Auburn"></textarea></label>
 <label>College commitment<input class="field" id="commitment" maxlength="120" placeholder="Leave blank if uncommitted"></label>
-<label>Player X (Twitter) profile URL *<input class="field" id="source" type="url" placeholder="https://x.com/username" required></label>
+<label>Player X (Twitter) @handle or profile URL *<input class="field" id="source" type="text" maxlength="600" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="@username or https://x.com/username" required></label>
 <label>Height (e.g. 6'2")<input class="field" id="height" maxlength="12" placeholder="6'2&#34;"></label>
 <label>Weight (lbs)<input class="field" id="weight" type="number" min="70" max="450" placeholder="185"></label>
 <label>40-yard dash (seconds)<input class="field" id="fortyTime" type="number" min="3" max="9.99" step="0.01" placeholder="4.52"></label>
@@ -225,7 +225,7 @@ function openEditSubmission(item,card){
  reviewField(grid,"Position *","position",item.position,{required:true,select:["QB","RB","WR","TE","OL","DL","LB","DB","ATH","K","P"]});
  reviewField(grid,"College offers (one per line)","offers",Array.isArray(item.offers)?item.offers.join("\n"):"",{textarea:true,full:true,rows:4,maxlength:4000});
  reviewField(grid,"College commitment","commitment",item.commitment,{maxlength:120});
- reviewField(grid,"Player X (Twitter) account URL *","source",item.source,{type:"url",required:true,maxlength:600,placeholder:"https://"});
+ reviewField(grid,"Player X (Twitter) @handle or profile URL *","source",item.source,{type:"text",required:true,maxlength:600,placeholder:"@username or https://x.com/username"});
  reviewField(grid,"Height (e.g. 6'2\")","height",item.height,{maxlength:12});
  reviewField(grid,"Weight (lbs)","weight",item.weight,{type:"number",min:70,max:450});
  reviewField(grid,"40-yard dash time (seconds)","fortyTime",item.fortyTime,{type:"number",min:3,max:9.99});
