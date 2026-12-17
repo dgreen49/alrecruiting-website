@@ -263,7 +263,9 @@
     "school": "Central High School (Phenix City",
     "year": 2029,
     "position": "WR",
-    "offers": [],
+    "offers": [
+      "Tennessee"
+    ],
     "commitment": "",
     "source": "https://x.com/4BraylenAverett",
     "height": "5'10\"",
