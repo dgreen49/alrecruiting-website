@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/recruiting-101",
+      "destination": "/recruiting-101.html"
+    },
+    {
       "source": "/news",
       "destination": "/news.html"
     },
