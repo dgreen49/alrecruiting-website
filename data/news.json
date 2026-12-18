@@ -270,5 +270,43 @@
     ],
     "photoCredit": "University of Alabama Crimson Tide emblem via Wikimedia Commons.",
     "publishedAt": "2026-12-16T18:24:35.785Z"
+  },
+  {
+    "id": "f4a6946e-d720-4e5a-a1b1-8b9f4a144111",
+    "type": "commitment",
+    "date": "2026-12-18",
+    "playerName": "Derrick Russell",
+    "school": "Ramsay High School",
+    "college": "Tennessee State University",
+    "year": 2027,
+    "playerId": "derrick-russell-ramsay-high-school-2027",
+    "title": "Ramsay 2027 LB Derrick Russell Commits to Tennessee State",
+    "summary": "Class of 2027 Ramsay High School linebacker Derrick Russell has committed to Tennessee State University. The 5-foot-11, 210-pound defender chose the Tigers and holds four college offers.",
+    "body": [
+      "BIRMINGHAM, Ala. — Ramsay High School linebacker Derrick Russell has committed to Tennessee State University. The Class of 2027 prospect is listed at 5-foot-11 and 210 pounds.",
+      "Russell's recruiting profile includes offers from Tennessee State, Miles College, Point University and UT Martin. His decision makes him another Alabama defensive prospect headed to Tennessee State, alongside Hoover defensive lineman Christian Harris, whose commitment is also tracked by AL Recruiting.",
+      "Russell's latest Hudl highlights are available through his new AL Recruiting player profile, which includes his measurements, college offers and commitment. Fans and coaches can also follow him on X at @DerrickRussel22."
+    ],
+    "source": "https://x.com/DerrickRussel22",
+    "url": "https://x.com/DerrickRussel22",
+    "sources": [
+      {
+        "label": "Derrick Russell — X account",
+        "url": "https://x.com/DerrickRussel22"
+      },
+      {
+        "label": "Derrick Russell — Hudl highlight film",
+        "url": "https://www.hudl.com/video/3/19544965/6ae75c3dfd51e72f7d60f11f"
+      },
+      {
+        "label": "AL Recruiting — Derrick Russell prospect profile",
+        "url": "https://alrecruiting.com/players/derrick-russell-ramsay-high-school-2027"
+      }
+    ],
+    "images": [
+      "https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/players/a92a27a1-889f-4b27-8f15-a9426a3523b3.jpg"
+    ],
+    "photoCredit": "Photo provided to AL Recruiting with permission to display.",
+    "publishedAt": "2026-12-18T16:27:07.661Z"
   }
 ]
