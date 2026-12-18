@@ -380,5 +380,25 @@
     "fortyTiming": "",
     "highlights": "https://www.hudl.com/video/3/27275380/6afbb572e11460aaaaed0b0b",
     "photo": "https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/players/63978396-d2df-49af-86e2-6e1d8d67637e.jpg"
+  },
+  {
+    "name": "Derrick Russell",
+    "school": "Ramsay High School",
+    "year": 2027,
+    "position": "LB",
+    "offers": [
+      "Tennessee State University",
+      "Miles College",
+      "Point University",
+      "UT Martin"
+    ],
+    "commitment": "Tennessee State University",
+    "source": "https://x.com/DerrickRussel22",
+    "height": "5'11\"",
+    "weight": 210,
+    "fortyTime": "",
+    "fortyTiming": "",
+    "highlights": "https://www.hudl.com/video/3/19544965/6ae75c3dfd51e72f7d60f11f",
+    "photo": "https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/players/a92a27a1-889f-4b27-8f15-a9426a3523b3.jpg"
   }
 ]
