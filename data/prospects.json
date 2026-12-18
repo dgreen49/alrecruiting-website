@@ -331,5 +331,30 @@
     "fortyTiming": "",
     "highlights": "https://www.hudl.com/video/3/22451246/6ae894a309237b9ebacdfa01",
     "photo": ""
+  },
+  {
+    "name": "Christian Taylor",
+    "school": "Parker High School",
+    "year": 2029,
+    "position": "DB",
+    "offers": [
+      "Florida International",
+      "North Alabama",
+      "UT Chattanooga"
+    ],
+    "commitment": "",
+    "source": "https://x.com/CTaylor_28",
+    "height": "",
+    "weight": "",
+    "fortyTime": "",
+    "fortyTiming": "",
+    "highlights": "",
+    "photo": "",
+    "offerSources": [
+      {
+        "label": "MaxPreps — roster details (offers reader-reported, not independently verified)",
+        "url": "https://www.maxpreps.com/al/birmingham/parker-thundering-herd/athletes/christian-taylor/?careerid=bec1kvq30auk4"
+      }
+    ]
   }
 ]
