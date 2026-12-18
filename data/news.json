@@ -1,5 +1,56 @@
 [
   {
+    "id": "5d237e85-b73d-41a9-9eac-37446b2c2b7f",
+    "type": "other",
+    "date": "2026-12-18",
+    "playerName": "Christian Taylor and Keilen Wheeler",
+    "school": "Parker High School",
+    "college": "",
+    "year": 2029,
+    "playerId": "",
+    "title": "Built for Saturdays: Parker's Christian Taylor and Keilen Wheeler Have Power Four Potential",
+    "summary": "Two Class of 2029 defensive backs at Parker are already making their presence felt. Christian Taylor and Keilen Wheeler combine speed, playmaking ability and physicality with 87 tackles and six interceptions in coach-entered statistics through November 29.",
+    "body": [
+      "BIRMINGHAM, Ala. — Parker's defense helped the Thundering Herd win its second state championship in three seasons this month, defeating previously unbeaten Hillcrest-Tuscaloosa 14-7 in the Class 5A title game. Parker finished 14-1, and the AHSAA reported that the Herd held Hillcrest to just 17 passing yards and kept the Patriots off the scoreboard in the second half. That defensive tradition shows no sign of slowing down.",
+      "Two of the most exciting young pieces of that defense are Class of 2029 prospects Christian Taylor and Keilen Wheeler. After evaluating their Hudl film, AL Recruiting came away impressed with both sophomores. They have the speed to make plays from the secondary, the ability to find the football, and a willingness to deliver a hit. In our scouting view, both have the potential to play Power Four football on Saturdays.",
+      "Taylor is listed at 6-foot-1 and 170 pounds on his AL Recruiting profile and plays free safety for Parker. His coach-entered MaxPreps statistics through November 29 include 41 total tackles, 26 solo tackles, four interceptions and one fumble recovery in 11 recorded varsity games. That put him among the team's leaders in interceptions. His blend of speed, size and physicality makes him a prospect worth following closely over the next two seasons.",
+      "Taylor's AL Recruiting profile currently lists three reported offers: Florida International, North Alabama and Tennessee-Chattanooga. Those offers were submitted to AL Recruiting and have not yet been independently verified. His recruiting process is still early, but his film suggests his ceiling is considerably higher.",
+      "Wheeler is listed as an athlete at 5-foot-11 and 175 pounds on AL Recruiting, with a reported hand-timed 4.50-second 40-yard dash. His defensive production is impressive: MaxPreps credits him with 46 tackles, 21 solo stops, two interceptions, two sacks, two tackles for loss, two fumble recoveries and one pass defended across 14 recorded varsity games through November 29.",
+      "Wheeler's recruitment has already attracted Power Four attention: AL.com reported his Florida State offer in June. His AL Recruiting profile also lists reported offers from Florida International, North Alabama, Tennessee-Chattanooga and Oregon; the Oregon offer was submitted by a reader and is awaiting independent verification.",
+      "Together, the two sophomores accounted for 87 tackles, six interceptions and three fumble recoveries in the games recorded by MaxPreps as of November 29. Those are coach-entered figures available before the state championship, not necessarily their full-season totals. The numbers reinforce what stands out when watching their film: both are fast, physical defenders who make plays on the football.",
+      "With two more high school seasons ahead of them, Taylor and Wheeler are two Alabama prospects college coaches should have on their radar. They have plenty of development still to come, but don't be surprised if both are playing Power Four football a few years from now. Parker's secondary has two young playmakers with a chance to make a lot more noise."
+    ],
+    "source": "https://update.ahsaa.com/Media/AHSAANOW/News-Articles/parker-beats-hillcrest-tuscaloosa-captures-2nd-state-title-in-last-three-seasons",
+    "url": "https://update.ahsaa.com/Media/AHSAANOW/News-Articles/parker-beats-hillcrest-tuscaloosa-captures-2nd-state-title-in-last-three-seasons",
+    "sources": [
+      {
+        "label": "MaxPreps — Christian Taylor's coach-entered varsity statistics",
+        "url": "https://www.maxpreps.com/al/birmingham/parker-thundering-herd/athletes/christian-taylor/football/stats/?careerid=bec1kvq30auk4"
+      },
+      {
+        "label": "MaxPreps — Keilen Wheeler's coach-entered varsity statistics",
+        "url": "https://www.maxpreps.com/al/birmingham/parker-thundering-herd/athletes/keilen-wheeler/football/stats/?careerid=qim5uuir8ffk4"
+      },
+      {
+        "label": "AL Recruiting — Christian Taylor's profile, offers and Hudl film",
+        "url": "https://alrecruiting.com/players/christian-taylor-parker-high-school-2029"
+      },
+      {
+        "label": "AL Recruiting — Keilen Wheeler's profile, offers and Hudl film",
+        "url": "https://alrecruiting.com/players/keilen-wheeler-parker-high-school-2029"
+      },
+      {
+        "label": "AL.com — Florida State offer report",
+        "url": "https://www.al.com/highschoolsports/2026/06/recruiting-update-parker-players-attracting-loads-of-attention-more-news.html"
+      }
+    ],
+    "images": [
+      "https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/news/parker-thundering-herd-logo.png"
+    ],
+    "photoCredit": "Parker High School Thundering Herd logo, via A. H. Parker High School's official athletics page (editorial identification).",
+    "publishedAt": "2026-12-18T15:44:58.134Z"
+  },
+  {
     "id": "e34290bd-fdc8-4d71-991f-d06fde0ea642",
     "type": "other",
     "date": "2026-12-17",
