@@ -309,5 +309,27 @@
         "url": "https://www.reddevilrecruiting.com/team-members/braylen/averett"
       }
     ]
+  },
+  {
+    "name": "Hayden Coleman",
+    "school": "Theodore highschool",
+    "year": 2028,
+    "position": "LB",
+    "offers": [
+      "Arkansas state",
+      "South Alabama",
+      "Dartmouth",
+      "Troy",
+      "Memphis",
+      "North Alabama"
+    ],
+    "commitment": "",
+    "source": "https://x.com/Haydencoleman2_",
+    "height": "",
+    "weight": "",
+    "fortyTime": "",
+    "fortyTiming": "",
+    "highlights": "",
+    "photo": ""
   }
 ]
