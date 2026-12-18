@@ -247,7 +247,8 @@
       "Florida State",
       "Florida International",
       "North Alabama",
-      "UT Chattanooga"
+      "UT Chattanooga",
+      "Oregon"
     ],
     "commitment": "",
     "source": "https://x.com/KWheelerScat",
@@ -256,7 +257,13 @@
     "fortyTime": "4.50",
     "fortyTiming": "hand",
     "highlights": "https://www.hudl.com/video/3/32229663/6b1cc1ed1b3dea46644081a9",
-    "photo": ""
+    "photo": "",
+    "offerSources": [
+      {
+        "label": "Player X account — Oregon offer reader-reported, not independently verified",
+        "url": "https://x.com/KWheelerScat"
+      }
+    ]
   },
   {
     "name": "Braylen Averett",
