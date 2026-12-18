@@ -69,7 +69,9 @@ function render(){
  const tr=document.createElement("tr");headers.forEach(h=>tr.append(node("th",h)));$("tableHead").append(tr);
  let found=0;
  const displayRows=records.map((r,i)=>({r,i}));
- if(kind==="prospects")displayRows.sort((a,b)=>String(a.r.name??"").localeCompare(String(b.r.name??""),"en",{sensitivity:"base"})||a.i-b.i);
+ const surname=name=>{const parts=String(name??"").trim().split(/\s+/);while(parts.length>1&&/^(?:jr|sr|ii|iii|iv|v|vi)\.?$/i.test(parts[parts.length-1]))parts.pop();return parts[parts.length-1]||"";};
+ const alphabetic=(a,b)=>String(a??"").localeCompare(String(b??""),"en",{sensitivity:"base"});
+ if(kind==="prospects")displayRows.sort((a,b)=>alphabetic(surname(a.r.name),surname(b.r.name))||alphabetic(a.r.name,b.r.name)||a.i-b.i);
  displayRows.forEach(({r,i})=>{const values=kind==="prospects"?[r.name,r.school,r.year,r.position,(r.offers||[]).join(", "),r.commitment||"—"]:[r.title,r.date,r.summary];
  if(q&&!values.join(" ").toLowerCase().includes(q))return;found++;const row=document.createElement("tr");values.forEach(v=>row.append(node("td",v)));
  const cell=document.createElement("td");const edit=node("button","Edit");edit.className="btn outline";edit.type="button";edit.addEventListener("click",()=>openForm(i));const del=node("button","Delete");del.className="btn danger";del.type="button";del.addEventListener("click",()=>remove(i));cell.append(edit,del);row.append(cell);rows.append(row)});
