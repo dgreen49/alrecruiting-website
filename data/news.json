@@ -56,7 +56,17 @@
       "https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/news/parker-thundering-herd-logo.png"
     ],
     "photoCredit": "Parker High School Thundering Herd logo, via A. H. Parker High School's official athletics page (editorial identification).",
-    "publishedAt": "2026-12-18T15:44:58.134Z"
+    "publishedAt": "2026-12-18T15:44:58.134Z",
+    "relatedPlayers": [
+      {
+        "name": "Christian Taylor",
+        "playerId": "christian-taylor-parker-high-school-2029"
+      },
+      {
+        "name": "Keilen Wheeler",
+        "playerId": "keilen-wheeler-parker-high-school-2029"
+      }
+    ]
   },
   {
     "id": "e34290bd-fdc8-4d71-991f-d06fde0ea642",
