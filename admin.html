@@ -68,7 +68,9 @@ function render(){
  const headers=kind==="prospects"?["Player","School","Class","Position","Offers","Commitment","Actions"]:["Headline","Date","Summary","Actions"];
  const tr=document.createElement("tr");headers.forEach(h=>tr.append(node("th",h)));$("tableHead").append(tr);
  let found=0;
- records.forEach((r,i)=>{const values=kind==="prospects"?[r.name,r.school,r.year,r.position,(r.offers||[]).join(", "),r.commitment||"—"]:[r.title,r.date,r.summary];
+ const displayRows=records.map((r,i)=>({r,i}));
+ if(kind==="prospects")displayRows.sort((a,b)=>String(a.r.name??"").localeCompare(String(b.r.name??""),"en",{sensitivity:"base"})||a.i-b.i);
+ displayRows.forEach(({r,i})=>{const values=kind==="prospects"?[r.name,r.school,r.year,r.position,(r.offers||[]).join(", "),r.commitment||"—"]:[r.title,r.date,r.summary];
  if(q&&!values.join(" ").toLowerCase().includes(q))return;found++;const row=document.createElement("tr");values.forEach(v=>row.append(node("td",v)));
  const cell=document.createElement("td");const edit=node("button","Edit");edit.className="btn outline";edit.type="button";edit.addEventListener("click",()=>openForm(i));const del=node("button","Delete");del.className="btn danger";del.type="button";del.addEventListener("click",()=>remove(i));cell.append(edit,del);row.append(cell);rows.append(row)});
  $("count").textContent=found+" records shown / "+records.length+" total";
