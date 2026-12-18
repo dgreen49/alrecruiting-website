@@ -5,6 +5,7 @@ const {configured,validChallenge,verifyTurnstile}=require("../lib/submission-sec
 const {unpack,height,weight,safeHighlight,fortyTime,fortyTiming,playerXAccount}=require("../lib/media");
 const clean=(v,max)=>typeof v==="string"?v.trim().slice(0,max):"";
 module.exports=async(req,res)=>{
+ if(req.query?.kind==="recruiting-101")return require("../lib/recruiting-101").submit(req,res);
  if(req.method!=="POST")return reply(res,405,{error:"Method not allowed"});
  if(req.headers.origin!==ORIGIN)return reply(res,403,{error:"Request must be submitted from ALRecruiting.com"});
  if(!process.env.BLOB_READ_WRITE_TOKEN||!process.env.SESSION_SECRET)return reply(res,503,{error:"Submissions are unavailable"});
