@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Recruiting 101 | AL Recruiting Admin</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f5f6f9;color:#181923;font:16px/1.5 system-ui,sans-serif}header{background:#15151d;color:white;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header strong{font-size:22px;font-weight:900;font-style:italic}header strong span{color:#ff4056}header a{color:white;text-decoration:none}.wrap{max-width:1000px;margin:auto;padding:26px 16px 64px}.panel{padding:24px;background:#fff;border:1px solid #e2e5eb;border-radius:12px;margin-bottom:16px}h1{margin:0 0 8px;font-size:30px}h2{margin:0 0 8px;font-size:23px}.muted{color:#656b78}.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:15px}button,.btn{font:inherit;font-weight:800;border-radius:7px;border:1px solid #b9c0ca;background:white;color:#242630;padding:9px 13px;text-decoration:none;cursor:pointer}button.active,.btn{background:#b91c32;color:white;border-color:#b91c32}button:disabled{opacity:.6;cursor:wait}button:focus-visible,.btn:focus-visible{outline:3px solid #e11d2e;outline-offset:2px}.record{border:1px solid #e1e4ea;border-radius:8px;margin-top:12px;padding:15px}.record p{overflow-wrap:anywhere;white-space:pre-wrap;margin:0 0 8px}.record small{color:#656b78}.record .bar{justify-content:space-between;margin-top:9px}.delete{color:#b91c32}.status{padding:12px;background:#f1f4fa;border-radius:7px}.error{background:#fff0f1;color:#a51b2b}@media(max-width:600px){.panel{padding:16px}}[hidden]{display:none!important}</style></head><body>
+<header><strong><span>AL</span> RECRUITING / ADMIN</strong><a href="/admin.html">← Recruiting Management</a></header>
+<main class="wrap"><section class="panel"><h1>Recruiting 101</h1><p class="muted">Private questions from families and newsletter opt-ins. Nothing here is published automatically.</p><p id="session-status" class="status" role="status" aria-live="polite">Checking administrator access…</p><a href="/admin.html" id="login" class="btn" hidden>Return to admin sign-in</a></section>
+<section class="panel" id="editor" hidden><div class="bar"><button id="questions" class="active" type="button" aria-pressed="true">Recruiting questions</button><button id="subscribers" type="button" aria-pressed="false">Newsletter subscribers</button><button id="refresh" type="button">Refresh</button></div><h2 id="list-heading" style="margin-top:20px">Recruiting questions</h2><p class="muted" id="desc"></p><p role="status" aria-live="polite" id="status" class="status">Loading…</p><div id="records"></div><div class="bar"><button id="next" type="button" hidden>Load more</button></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),endpoint="/api/review-submissions?kind=recruiting-101";
+let view="questions",cursor=null,items=[],loading=false;
+async function req(url,options={}){const r=await fetch(url,{cache:"no-store",...options});const data=await r.json();if(!r.ok)throw Error(data.error||"Request failed");return data}
+function status(msg,error=false){$("status").textContent=msg;$("status").className="status"+(error?" error":"")}
+function render(){
+ const records=$("records");records.replaceChildren();
+ for(const item of items){
+  const card=document.createElement("article");card.className="record";const p=document.createElement("p");p.textContent=view==="questions"?item.question:item.email;
+  const row=document.createElement("div");row.className="bar";const date=document.createElement("small");date.textContent="Received "+new Date(item.submittedAt).toLocaleString();
+  const del=document.createElement("button");del.type="button";del.className="delete";del.textContent=view==="questions"?"Delete question":"Remove subscriber";
+  const itemView=view;del.addEventListener("click",async()=>{if(!confirm("Permanently remove this "+(itemView==="questions"?"question":"subscriber")+"?"))return;del.disabled=true;try{await req(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"delete",view:itemView,id:item.id})});await load(true)}catch(e){status(e.message,true);del.disabled=false}});
+  row.append(date,del);card.append(p,row);records.append(card);
+ }
+ $("next").hidden=!cursor;
+ status(items.length?items.length+" "+(view==="questions"?"question(s)":"subscriber(s)")+" loaded"+(cursor?" — more available.":"."):(view==="questions"?"No questions submitted yet.":"No newsletter subscribers yet."));
+}
+async function load(reset=true){
+ if(loading)return;loading=true;for(const id of ["questions","subscribers","refresh","next"])$(id).disabled=true;
+ if(reset){cursor=null;items=[];$("records").replaceChildren();$("next").hidden=true;}
+ $("list-heading").textContent=view==="questions"?"Recruiting questions":"Newsletter subscribers";
+ $("desc").textContent=view==="questions"?"Review questions and use them to plan future FAQ answers.":"Opted-in adult email addresses. These are not sent to any mailing service yet. Remove a subscriber when they request to unsubscribe.";
+ status("Loading…");
+ try{const data=await req(endpoint+"&view="+view+(cursor?"&cursor="+encodeURIComponent(cursor):""));items.push(...data.items);cursor=data.cursor;render()}catch(e){status(e.message,true)}
+ finally{loading=false;for(const id of ["questions","subscribers","refresh","next"])$(id).disabled=false}
+}
+for(const tab of ["questions","subscribers"])$(tab).addEventListener("click",()=>{view=tab;for(const t of ["questions","subscribers"]){$(t).classList.toggle("active",t===tab);$(t).setAttribute("aria-pressed",String(t===tab))}load(true)});
+$("refresh").addEventListener("click",()=>load(true));$("next").addEventListener("click",()=>load(false));
+(async()=>{try{const session=await req("/api/session");if(!session.authenticated)throw Error("Administrator sign-in required.");$("session-status").textContent="Signed in as @"+session.user.login;$("editor").hidden=false;load()}catch(e){$("session-status").textContent=e.message;$("login").hidden=false}})();
+</script></body></html>
