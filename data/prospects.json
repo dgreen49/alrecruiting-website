@@ -363,5 +363,22 @@
         "url": "https://www.maxpreps.com/al/birmingham/parker-thundering-herd/athletes/christian-taylor/?careerid=bec1kvq30auk4"
       }
     ]
+  },
+  {
+    "name": "Donovan Brown",
+    "school": "Carver High School (Montgomery)",
+    "year": 2028,
+    "position": "OL",
+    "offers": [
+      "Dodge City Community College"
+    ],
+    "commitment": "",
+    "source": "https://x.com/DonnyIsThatYou",
+    "height": "6'6\"",
+    "weight": 325,
+    "fortyTime": "",
+    "fortyTiming": "",
+    "highlights": "https://www.hudl.com/video/3/27275380/6afbb572e11460aaaaed0b0b",
+    "photo": "https://raw.githubusercontent.com/dgreen49/alrecruiting-website/main/media/players/63978396-d2df-49af-86e2-6e1d8d67637e.jpg"
   }
 ]
