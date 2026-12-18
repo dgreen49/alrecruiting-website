@@ -4,6 +4,7 @@ const {safeHighlight,height,weight,fortyTime,fortyTiming,playerXAccount,publishP
 function safe(s,max){return typeof s==="string"?s.trim().slice(0,max):""}
 function validUrl(s){try{const u=new URL(s);return u.protocol==="https:"&&!!u.hostname}catch{return false}}
 module.exports=async(req,res)=>{
+ if(req.query?.kind==="recruiting-101")return require("../lib/recruiting-101").admin(req,res);
  if(!["GET","POST"].includes(req.method))return reply(res,405,{error:"Method not allowed"});
  if(req.method==="POST"&&!sameOrigin(req))return reply(res,403,{error:"Invalid origin"});
  let auth;try{auth=await authorized(req)}catch(e){return reply(res,503,{error:"Unable to authenticate"})}
