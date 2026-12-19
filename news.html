@@ -20,7 +20,7 @@
 "use strict";
 const els={cards:document.getElementById("articles"),count:document.getElementById("count"),empty:document.getElementById("empty"),search:document.getElementById("search"),more:document.getElementById("more")};
 const categories={visit:"College Visit",offer:"College Offer",commitment:"Commitment",decommitment:"Decommitment",camp:"Camp / Event",other:"Recruiting News"};
-const safeImage=url=>typeof url==="string"&&/^https:\/\/(?:raw\.githubusercontent\.com|upload\.wikimedia\.org)\//i.test(url);
+const safeImage=url=>typeof url==="string"&&(url==="https://images.squarespace-cdn.com/content/v1/675b57cbc7f52c62b1c15ca2/8a8250dd-900f-4cee-8a48-30e8231a3a52/winterboro.png?format=1500w"||/^https:\/\/(?:raw\.githubusercontent\.com|upload\.wikimedia\.org)\//i.test(url));
 const safeId=id=>typeof id==="string"&&/^[a-f0-9-]{36}$/.test(id);
 let stories=[],selected="all",page=1;
 const pageSize=12;
