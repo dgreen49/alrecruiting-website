@@ -163,7 +163,7 @@ async function loadApprovedArchive(){
   for(const item of items){
    const card=document.createElement("article");card.className="queue-card";
    card.append(node("h3",item.name||"Unnamed player"));
-   const metadata=node("p",(item.school||"")+" · Class of "+(item.year||"")+" · Approved "+(item.approvedAt?new Date(item.approvedAt).toLocaleString():""));metadata.className="tip";card.append(metadata);
+   const metadata=node("p",(item.school||"")+" · Class of "+(item.year||"")+" · Approved "+(item.approvedAt?new Date(item.approvedAt).toLocaleString():""));metadata.className="tip";card.append(metadata);const receipt=node("p","Confirmation number: "+item.id);receipt.className="tip";receipt.style.overflowWrap="anywhere";card.append(receipt);
    const comments=node("p",item.notes||"No comments supplied with this submission.");comments.className="queue-notes";comments.style.whiteSpace="pre-wrap";card.append(node("strong","Original submission comments"),comments);
    const copy=node("button","Copy comments");copy.type="button";copy.className="btn outline";copy.addEventListener("click",async()=>{
     try{await navigator.clipboard.writeText(item.notes||"");copy.textContent="Comments copied"}catch{message("Unable to copy comments","error")}
@@ -182,7 +182,7 @@ function renderQueue(){
  for(const s of pendingQueue){
  const card=document.createElement("article");card.className="queue-card";
  const name=node("h3",s.name||"Unknown prospect");card.append(name);
- const meta=node("p","Submitted "+(s.submittedAt?new Date(s.submittedAt).toLocaleString():"recently"));meta.className="tip";card.append(meta);
+ const meta=node("p","Submitted "+(s.submittedAt?new Date(s.submittedAt).toLocaleString():"recently"));meta.className="tip";card.append(meta);const receipt=node("p","Confirmation number: "+s.id);receipt.className="tip";receipt.style.overflowWrap="anywhere";card.append(receipt);
  const grid=document.createElement("div");grid.className="queue-detail";
  detail("School",s.school,grid);detail("Graduation",s.year,grid);detail("Position",s.position,grid);
  detail("Offers",Array.isArray(s.offers)?s.offers.join(", "):"",grid);detail("Commitment",s.commitment,grid);detail("Height",s.height,grid);detail("Weight (lbs)",s.weight,grid);if(s.fortyTime)detail("40-yard dash",s.fortyTime+" sec ("+(s.fortyTiming==="laser"?"laser timed":s.fortyTiming==="hand"?"hand timed":"timing unreported")+")",grid);
