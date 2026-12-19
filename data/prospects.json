@@ -425,7 +425,22 @@
     "school": "Winterboro High School",
     "year": 2028,
     "position": "ATH",
-    "offers": [],
+    "offers": [
+      "Arkansas",
+      "Auburn",
+      "Florida",
+      "Liberty",
+      "Miami",
+      "North Alabama",
+      "Samford",
+      "South Alabama",
+      "South Florida",
+      "Stanford",
+      "Tennessee",
+      "Tulane",
+      "Vanderbilt",
+      "Virginia Tech"
+    ],
     "commitment": "",
     "source": "https://x.com/JamariNicks2028",
     "height": "5'10\"",
@@ -433,6 +448,16 @@
     "fortyTime": "4.50",
     "fortyTiming": "hand",
     "highlights": "https://www.hudl.com/video/3/19318182/6b063adfc91d6dcb1fa76f1e",
-    "photo": ""
+    "photo": "",
+    "offerSources": [
+      {
+        "label": "247Sports — offer list",
+        "url": "https://247sports.com/recruitment/jamari-nicks-186111/recruitinterests/"
+      },
+      {
+        "label": "Rivals / On3 — recruiting and offers",
+        "url": "https://www.on3.com/rivals/jamari-nicks-261822/teams/"
+      }
+    ]
   }
 ]
