@@ -12,7 +12,7 @@ module.exports=async(req,res)=>{
  if(!String(req.headers["content-type"]||"").startsWith("application/json"))return reply(res,415,{error:"JSON body required"});
  if(Number(req.headers["content-length"]||0)>2200000)return reply(res,413,{error:"Submission is too large"});
  const b=req.body||{};if(typeof b!=="object"||Array.isArray(b))return reply(res,400,{error:"Invalid submission"});
- if(b.website)return reply(res,200,{ok:true,message:"Your submission has been received for review."});
+ if(b.website||b.alr_check_field)return reply(res,422,{error:"Your profile was not saved. Please refresh security verification and try again."});
  if(!validChallenge(b.challenge))return reply(res,422,{error:"Submission expired or submitted too quickly. Refresh the form and try again."});
  const name=clean(b.name,100),school=clean(b.school,120),year=Number(b.year),position=clean(b.position,10).toUpperCase();
  const offers=clean(b.offers,1000).split(/[,\n]/).map(x=>x.trim().slice(0,120)).filter(Boolean).slice(0,40);
@@ -43,7 +43,8 @@ module.exports=async(req,res)=>{
  const id=crypto.randomUUID(),record={id,name,school,year,position,offers:[...new Set(offers)],commitment,source,notes,height:h,weight:w,fortyTime:dash,fortyTiming:timing,highlights,photoRights:!!photo&&b.photoRights===true,photoExt:photo?.ext||"",submittedAt:new Date().toISOString()};
  if(photo)await put("submissions/photos/"+id+"."+photo.ext,photo.bytes,{access:"private",contentType:photo.mime,addRandomSuffix:false,allowOverwrite:false});
  await put("submissions/pending/"+id+".json",JSON.stringify(record),{access:"private",contentType:"application/json",addRandomSuffix:false,allowOverwrite:false});
- return reply(res,201,{ok:true,message:"Thanks! Your prospect information has been submitted for review. It will not appear publicly unless approved."});
+ console.info("Prospect submission saved",id);
+ return reply(res,201,{ok:true,confirmation:id,message:"Thanks! Your prospect information has been submitted for review. It will not appear publicly unless approved."});
  }catch(e){console.error("Public submission storage error",e?.message);return reply(res,503,{error:"We couldn't save your submission right now. Please try again later."})}
 };
 
